@@ -40,7 +40,7 @@ public class BattleSystem : MonoBehaviour
     [SerializeField] private BattleComposer _battleComposer;
     [SerializeField] private Texture2D _statUpEffectTex;
     [SerializeField] private Texture2D _statDownEffectTex;
-    [SerializeField] private EventSystem _eventSystem;
+    // [SerializeField] private EventSystem _eventSystem;
     [SerializeField] private List<BattleAI> _activeAITrainers;
     [SerializeField] private List<BattleHUD> _playerHUDs;
     [SerializeField] private List<BattleHUD> _enemyTrainerHUDs;
@@ -74,7 +74,7 @@ public class BattleSystem : MonoBehaviour
     public Dictionary<BattleFlag, bool> BattleFlags => _battleFlags;
     public static bool BattleIsActive { get; private set; }
     public BattleComposer BattleComposer => _battleComposer;
-    public EventSystem EventSystem => _eventSystem;
+    public EventSystem EventSystem => FindFirstObjectByType<EventSystem>();
     public BattleType BattleType => _battleType;
     public BattleArena BattleArena => _battleArena;
     public List<BattleAI> ActiveAITrainers => _activeAITrainers;
@@ -463,7 +463,7 @@ public class BattleSystem : MonoBehaviour
                 // Debug.Log( $"[UI Queue] Starting UI Coroutine: {next()}" );
                 yield return next();
                 // Debug.Log( $"[UI Queue] Waiting for Dialogue State to End." );
-                yield return new WaitUntil( () => GameStateController.Instance.CurrentStateEnum != GameStateEnum.DialogueState );
+                yield return new WaitUntil( () => GameStateController.Instance.CurrentStateEnum != GameStateType.DialogueState );
                 // Debug.Log( $"[UI Queue] Finished UI Coroutine: {next()}" );
                 _uiQueueProcessing = false;
             }
@@ -528,10 +528,10 @@ public class BattleSystem : MonoBehaviour
             _bottomTrainerCanvas.SetActive( true );
         };
 
-        StartCoroutine( BattleSetup( activateCanvasesCallback ) );
+        StartCoroutine( BattleSetup( activateCanvasesCallback, null ) );
     }
 
-    public void InitializeTrainerSingles( BattleTrainer player, BattleTrainer cpu )
+    public void InitializeTrainerSingles( BattleTrainer player, BattleTrainer cpu, StadiumArena arena = null )
     {
         _battleType = BattleType.TrainerSingles;
 
@@ -541,6 +541,7 @@ public class BattleSystem : MonoBehaviour
 
         //--Bottom Trainer (Player)
         _bottomTrainer1 = player;
+        _bottomTrainer1.InitializePartyScreen();
         TrainerCenter_Bottom1 = PlayerReferences.Instance.PlayerCenter.gameObject;
         _playerMenus.SetActive( true );
 
@@ -552,10 +553,10 @@ public class BattleSystem : MonoBehaviour
             _bottomTrainerCanvas.SetActive( true );
         };
 
-        StartCoroutine( BattleSetup( activateCanvasesCallback ) );
+        StartCoroutine( BattleSetup( activateCanvasesCallback, arena ) );
     }
 
-    public void InitializeTrainerDoubles( BattleTrainer player, BattleTrainer cpu )
+    public void InitializeTrainerDoubles( BattleTrainer player, BattleTrainer cpu, StadiumArena arena = null )
     {
         _battleType = BattleType.TrainerDoubles;
 
@@ -569,6 +570,7 @@ public class BattleSystem : MonoBehaviour
         
         //--Bottom Trainer
         _bottomTrainer1 = player;
+        _bottomTrainer1.InitializePartyScreen();
         TrainerCenter_Bottom1 = PlayerReferences.Instance.PlayerCenter.gameObject;
         _playerMenus.SetActive( true );
 
@@ -584,10 +586,10 @@ public class BattleSystem : MonoBehaviour
             _bottomTrainerCanvas.SetActive( true );
         };
 
-        StartCoroutine( BattleSetup( activateCanvasesCallback ) );
+        StartCoroutine( BattleSetup( activateCanvasesCallback, arena ) );
     }
 
-    public void InitializeAISingles( BattleTrainer topTrainer, BattleTrainer bottomTrainer )
+    public void InitializeAISingles( BattleTrainer topTrainer, BattleTrainer bottomTrainer, StadiumArena arena = null )
     {
         _battleType = BattleType.AI_Singles;
 
@@ -609,16 +611,17 @@ public class BattleSystem : MonoBehaviour
             _bottomTrainerCanvas.SetActive( true );
         };
 
-        StartCoroutine( BattleSetup( activateCanvasesCallback ) );
+        StartCoroutine( BattleSetup( activateCanvasesCallback, arena ) );
     }
 
-    private IEnumerator BattleSetup( Action canvasCallback )
+    private IEnumerator BattleSetup( Action canvasCallback, StadiumArena arena )
     {
         _unitInSelectionIndex = 0;
         BattleUIActions.OnBattleSystemBusy?.Invoke();
         PushState( _busyState );
         yield return null;
-        yield return BattleArena.PrepareArena( this );
+
+        yield return BattleArena.PrepareArena( this, arena );
 
         canvasCallback?.Invoke();
 
@@ -1625,19 +1628,22 @@ public class BattleSystem : MonoBehaviour
         EndBattle();
     }
 
-    //--If the current Pokemon is the Active Pokemon, refresh the BattleHUD
-    private IEnumerator RefreshHUD( Pokemon pokemon ){
-        for( int i = 0; i <_playerUnits.Count; i++ )
-        {
-            if( pokemon == _playerUnits[i].Pokemon ){
-                _playerUnits[i].BattleHUD.RefreshHUD();
-                yield return _playerHUDs[i].SetExpSmooth( true );
-            }
-        }
-    }
-
+    //--10/16/26--End Battle Adjustments/Rewrite
+    //--step one should probably be to make this a coroutine
+    //--step two is that it should probably be its own battle state
+    //--a lot of issues that it currently has have to do with certain systems continuing to run
+    //--even though a battle has ended, such as item ticks, or weather duration messages.
+    //--the weather message is the biggest example, and the situation that breaks the most
+    //--"the rain continues to fall" will have its message left up on screen after a battle has ended
+    //--but the round end phases shouldn't continue to run to begin with if the battle has ended
+    //--if a battle ends due to burn damage, round end phases should be aborted on the spot, and have all events dequeued
+    //--this isn't directly related, but fainted pokemon replacement handling is also currently wrong. it's done the gen3 way currently
+    //--fainted pokemon replacement should actually be the final round end phase. all round end phases play through before a fainted pokemon gets replaced
+    //--so it makes sense it's simply a round end phase. it would then also get aborted when a battle has ended instead of making the player send out a replacement
+    //--only for the battle to immediately end after
     private int _endBattleCount = 0;
-    public void EndBattle(){
+    public void EndBattle()
+    {
         // Debug.Log( $"[Battle System][End Battle] End Battle Count: {_endBattleCount}" );
         if( _endBattleCount > 0 )
             return;

@@ -26,7 +26,8 @@ public class PartyScreen_Battle : State<PlayerBattleMenu>, IPartyScreen
     public PlayerBattleMenu BattleMenu { get; private set; }
     public Button LastButton { get; private set; }
 
-    public override void EnterState( PlayerBattleMenu owner ){
+    public override void EnterState( PlayerBattleMenu owner )
+    {
         //--State Machine
         BattleMenu = owner;
 
@@ -38,7 +39,7 @@ public class PartyScreen_Battle : State<PlayerBattleMenu>, IPartyScreen
         StartCoroutine( SetInitialButton() );
     }
 
-    public override void ReturnToState()
+    public override void ResumeState()
     {
         StartCoroutine( SetInitialButton() );
     }

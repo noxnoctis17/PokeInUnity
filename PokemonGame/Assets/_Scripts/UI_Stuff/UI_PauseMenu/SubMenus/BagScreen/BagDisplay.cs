@@ -58,7 +58,7 @@ public class BagDisplay : MonoBehaviour, IInitializeMeDaddy
         //--So we only sub in OnEnable();
         OnButtonSelected += SetSelectedButton;
         OnItemListRequest += UpdateItemList;
-        PlayerReferences.Instance.PlayerInput.UI.Navigate.performed += NavigatePockets;
+        GlobalReferences.Instance.PlayerInput.UI.Navigate.performed += NavigatePockets;
     }
 
     private void OnDisable(){
@@ -72,7 +72,7 @@ public class BagDisplay : MonoBehaviour, IInitializeMeDaddy
         // PlayerInventory.OnInventoryUpdated -= UpdateItemList
         GameStateController.Instance.OnDialogueStateEntered -= EnterDialogueWrapper;
         GameStateController.Instance.OnDialogueStateExited -= ExitDialogueWrapper;
-        PlayerReferences.Instance.PlayerInput.UI.Navigate.performed -= NavigatePockets;
+        GlobalReferences.Instance.PlayerInput.UI.Navigate.performed -= NavigatePockets;
     }
 
     private ItemButton_PauseScreen ItemPoolCreate(){

@@ -32,9 +32,10 @@ public class CharacterShadow : MonoBehaviour
         Initialize();
     }
 
-    private void Initialize(){
+    private void Initialize()
+    {
         _sunTransform = LightReferences.Instance.SunTransform;
-        _defaultAnimSheet = _characterAnimator.IdleDownSprites;
+        _defaultAnimSheet = _characterAnimator.SpriteSheets.Idle.Down;
         _currentAnimSheet = _defaultAnimSheet;
         _initialized = true;
     }
@@ -108,29 +109,30 @@ public class CharacterShadow : MonoBehaviour
         }
     }
 
-    private void SetIdleShadowSprites(){
+    private void SetIdleShadowSprites()
+    {
         //--Assign Shadow sprites based on last movement direction to keep appropriate shape perspective
-        if( _moveX == 0 && _moveY == 1 )
-            _currentAnimSheet = _characterAnimator.IdleUpSprites;
-        else if( _moveX == 0 && _moveY == -1 )
-            _currentAnimSheet = _characterAnimator.IdleDownSprites;
-        else if( _moveX == -1 && _moveY == 0 )
-            _currentAnimSheet = _characterAnimator.IdleLeftSprites;
-        else if( _moveX == 1 && _moveY == 0 )
-            _currentAnimSheet = _characterAnimator.IdleRightSprites;
+        // if( _moveX == 0 && _moveY == 1 )
+        //     _currentAnimSheet = _characterAnimator.IdleUpSprites;
+        // else if( _moveX == 0 && _moveY == -1 )
+        //     _currentAnimSheet = _characterAnimator.IdleDownSprites;
+        // else if( _moveX == -1 && _moveY == 0 )
+        //     _currentAnimSheet = _characterAnimator.IdleLeftSprites;
+        // else if( _moveX == 1 && _moveY == 0 )
+        //     _currentAnimSheet = _characterAnimator.IdleRightSprites;
 
-        else if( _moveX == -0.1f && _moveY == 0.1f )
-            _currentAnimSheet = _characterAnimator.IdleUpLeftSprites;
-        else if( _moveX == 0.1f && _moveY == 0.1f )
-            _currentAnimSheet = _characterAnimator.IdleUpRightSprites;
-        else if( _moveX == -0.1f && _moveY == -0.1f )
-            _currentAnimSheet = _characterAnimator.IdleDownLeftSprites;
-        else if( _moveX == 0.1f && _moveY == -0.1f )
-            _currentAnimSheet = _characterAnimator.IdleDownRightSprites;
-        else
-            _currentAnimSheet = _defaultAnimSheet;
+        // else if( _moveX == -0.1f && _moveY == 0.1f )
+        //     _currentAnimSheet = _characterAnimator.IdleUpLeftSprites;
+        // else if( _moveX == 0.1f && _moveY == 0.1f )
+        //     _currentAnimSheet = _characterAnimator.IdleUpRightSprites;
+        // else if( _moveX == -0.1f && _moveY == -0.1f )
+        //     _currentAnimSheet = _characterAnimator.IdleDownLeftSprites;
+        // else if( _moveX == 0.1f && _moveY == -0.1f )
+        //     _currentAnimSheet = _characterAnimator.IdleDownRightSprites;
+        // else
+        //     _currentAnimSheet = _defaultAnimSheet;
 
-        AssignAnimations( _currentAnimSheet );
+        // AssignAnimations( _currentAnimSheet );
     }
 
 }

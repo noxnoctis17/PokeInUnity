@@ -37,12 +37,13 @@ public class PokemonShadow : MonoBehaviour
         DOTween.KillAll();
     }
 
-    private void Initialize(){
-        _sunTransform = SceneReferences.Instance.SunTransform;
-        _defaultAnimSheet = _pokemonAnimator.IdleDownSprites;
-        _currentAnimSheet = _defaultAnimSheet;
+    private void Initialize()
+    {
+        // _sunTransform = SceneReferences.Instance.SunTransform;
+        // _defaultAnimSheet = _pokemonAnimator.IdleDownSprites;
+        // _currentAnimSheet = _defaultAnimSheet;
 
-        AssignAnimations( _currentAnimSheet );
+        // AssignAnimations( _currentAnimSheet );
 
         // _initialized = true;
     }
@@ -75,15 +76,18 @@ public class PokemonShadow : MonoBehaviour
         // }
     }
 
-    private void LateUpdate(){
-        Billboard();
+    private void LateUpdate()
+    {
+        // Billboard();
     }
 
-    private void Billboard(){
+    private void Billboard()
+    {
         transform.forward = _sunTransform.forward;
     }
 
-    private void UpdateMovement(){
+    private void UpdateMovement()
+    {
         if( _pokemonAnimator.MoveX > 0 )
             _moveX = _pokemonAnimator.MoveX;
 

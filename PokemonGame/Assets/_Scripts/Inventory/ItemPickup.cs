@@ -9,12 +9,14 @@ public class ItemPickup : MonoBehaviour, IInteractable, ISavable
     [SerializeField] private BoxCollider _boxCollider;
     public bool PickedUp => _pickedUp;
     
-    private void OnEnable(){
+    private void OnEnable()
+    {
         if( _pickedUp )
             ShowPickup( false );
     }
 
-    public void Interact(){
+    public void Interact()
+    {
         // Debug.Log( "You interacted with an item!" );
         //--If we've picked this up, or if this is incorrectly set and somehow the object is still enabled, return and don't add, throw error
         if( _pickedUp ){

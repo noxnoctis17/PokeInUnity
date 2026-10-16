@@ -1,5 +1,8 @@
 using Unity.VisualScripting;
 using UnityEngine;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using System;
 
 public static class ExtensionMethods
 {
@@ -75,4 +78,14 @@ public static class ExtensionMethods
         return pokemon.CurrentHP * 100 <= pokemon.MaxHP * percent;
     }
 
+    public static string Nicify( string text )
+    {
+        return Regex.Replace( text, "(?<!^)([A-Z])", " $1" );
+    }
+
+    public static async Awaitable WaitUntil( Func<bool> predicate )
+    {
+        while( !predicate() )
+            await Awaitable.NextFrameAsync();
+    }
 }

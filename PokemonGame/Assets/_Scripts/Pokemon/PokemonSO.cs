@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using System;
 using System.Linq;
-using UnityEngine.InputSystem.Composites;
 
 [CreateAssetMenu( menuName = "Pokemon/New Pokemon" )]
 public class PokemonSO : ScriptableObject
@@ -811,5 +810,45 @@ public class TypeChart
     public static float[][] GetAllTypes()
     {
         return _chart;
+    }
+}
+
+public class NatureDB
+{
+    public static readonly Dictionary<NatureID, Nature> Natures = new()
+    {
+        { NatureID.Neutral, new() },
+        { NatureID.Lonely,      new(){ PositiveStat = Stat.Attack,      NegativeStat = Stat.Defense } },
+        { NatureID.Brave,       new(){ PositiveStat = Stat.Attack,      NegativeStat = Stat.Speed } },
+        { NatureID.Adamant,     new(){ PositiveStat = Stat.Attack,      NegativeStat = Stat.SpAttack } },
+        { NatureID.Naughty,     new(){ PositiveStat = Stat.Attack,      NegativeStat = Stat.SpDefense } },
+        { NatureID.Bold,        new(){ PositiveStat = Stat.Defense,     NegativeStat = Stat.Attack } },
+        { NatureID.Relaxed,     new(){ PositiveStat = Stat.Defense,     NegativeStat = Stat.Speed } },
+        { NatureID.Impish,      new(){ PositiveStat = Stat.Defense,     NegativeStat = Stat.SpAttack } },
+        { NatureID.Lax,         new(){ PositiveStat = Stat.Defense,     NegativeStat = Stat.SpDefense } },
+        { NatureID.Timid,       new(){ PositiveStat = Stat.Speed,       NegativeStat = Stat.Attack } },
+        { NatureID.Hasty,       new(){ PositiveStat = Stat.Speed,       NegativeStat = Stat.Defense } },
+        { NatureID.Jolly,       new(){ PositiveStat = Stat.Speed,       NegativeStat = Stat.SpAttack } },
+        { NatureID.Naive,       new(){ PositiveStat = Stat.Speed,       NegativeStat = Stat.SpDefense } },
+        { NatureID.Modest,      new(){ PositiveStat = Stat.SpAttack,    NegativeStat = Stat.Attack } },
+        { NatureID.Mild,        new(){ PositiveStat = Stat.SpAttack,    NegativeStat = Stat.Defense } },
+        { NatureID.Quiet,       new(){ PositiveStat = Stat.SpAttack,    NegativeStat = Stat.Speed } },
+        { NatureID.Rash,        new(){ PositiveStat = Stat.SpAttack,    NegativeStat = Stat.SpDefense } },
+        { NatureID.Calm,        new(){ PositiveStat = Stat.SpDefense,   NegativeStat = Stat.Attack } },
+        { NatureID.Gentle,      new(){ PositiveStat = Stat.SpDefense,   NegativeStat = Stat.Defense } },
+        { NatureID.Sassy,       new(){ PositiveStat = Stat.SpDefense,   NegativeStat = Stat.Speed } },
+        { NatureID.Careful,     new(){ PositiveStat = Stat.SpDefense,   NegativeStat = Stat.SpAttack } },
+    };
+
+    public static float GetNatureModifier( Stat stat, NatureID id )
+    {
+        var nature = Natures[id];
+
+        if( stat == nature.PositiveStat )
+            return 1.1f;
+        else if( stat == nature.NegativeStat )
+            return 0.9f;
+        else
+            return 1f;
     }
 }

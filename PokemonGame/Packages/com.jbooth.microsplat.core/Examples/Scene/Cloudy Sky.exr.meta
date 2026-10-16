@@ -81,3 +81,10 @@ TextureImporter:
   userData: 
   assetBundleName: 
   assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 96478
+  packageName: MicroSplat
+  packageVersion: 3.9.49
+  assetPath: Packages/com.jbooth.microsplat.core/Examples/Scene/Cloudy Sky.exr
+  uploadId: 830664

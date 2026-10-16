@@ -23,7 +23,7 @@ public class BattleState : State<GameStateController>
         BattleSystem_Opener.Instance.OpenBattleSystem();
 
         //--Set Gamestate Enum for quick ref
-        gameStateController.ChangeGameStateEnum( GameStateEnum.BattleState );
+        gameStateController.ChangeGameStateEnum( GameStateType.BattleState );
         Debug.Log( "BattleState Enter()" );
     }
 
@@ -32,9 +32,9 @@ public class BattleState : State<GameStateController>
         PlayerReferences.Instance.PlayerController.DisableBattleControls();
     }
 
-    public override void ReturnToState()
+    public override void ResumeState()
     {
-        gameStateController.ChangeGameStateEnum( GameStateEnum.BattleState );
+        gameStateController.ChangeGameStateEnum( GameStateType.BattleState );
         PlayerReferences.Instance.PlayerController.EnableBattleControls();
     }
 

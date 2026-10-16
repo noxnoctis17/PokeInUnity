@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Jobs;
@@ -108,7 +109,7 @@ public class GrassPainterWindow : EditorWindow
 
         if (grassObject == null)
         {
-            grassObject = FindObjectOfType<GrassComputeScript>()?.gameObject;
+            grassObject = FindFirstObjectByType<GrassComputeScript>().gameObject;
 
         }
 

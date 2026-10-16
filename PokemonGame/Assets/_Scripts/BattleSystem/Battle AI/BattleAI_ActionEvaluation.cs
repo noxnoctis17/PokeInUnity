@@ -37,10 +37,10 @@ public class BattleAI_ActionEvaluation
             // targetUnit = _ai.GetBattleUnit( target.Pokemon ); //--It's possible that targets are coming back wrong here for attacks? -- yes, yes they are. we're somehow getting targets passed into this function that aren't even on the field... --5/2/26 @ 2:20am
             finalTargets = targetBattleUnits;
             foreach( var target in targets )
-                _ai.CurrentLog.Add( $"Intended Target: {target.Name}" );
+                _ai.CurrentLog.Add( $"Intended Target: {target?.Name}" );
 
             foreach( var target in finalTargets )
-                _ai.CurrentLog.Add( $"Battle Unit Pokemon: {target.Pokemon.NickName}" );
+                _ai.CurrentLog.Add( $"Battle Unit Pokemon: {target.Pokemon?.NickName}" );
         }
         else if( type != ActionType.OffensiveSwitch && type != ActionType.DefensiveSwitch )
             Debug.LogError( $"Target is null for a move action!" );

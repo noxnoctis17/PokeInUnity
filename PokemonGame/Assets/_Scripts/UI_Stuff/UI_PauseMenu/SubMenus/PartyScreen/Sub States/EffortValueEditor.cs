@@ -20,7 +20,7 @@ public class EffortValueEditor : MonoBehaviour, IPokemonEditor_Button
         _editor = editor;
         _pokemon = pokemon;
         ThisButton = GetComponent<Button>();
-        _input = PlayerReferences.Instance.PlayerInput;
+        _input = GlobalReferences.Instance.PlayerInput;
         _textObj.SetActive( false );
     }
 

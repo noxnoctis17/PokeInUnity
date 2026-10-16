@@ -23,9 +23,9 @@ public class UseItemFromBag_Pause : State<UI_PauseMenuStateMachine>
         //--Events
         _bagDisplay.PartyDisplay.OnSubmittedButton              += SetMemoryButton;
         GameStateController.Instance.OnDialogueStateEntered     += PauseState;
-        GameStateController.Instance.OnDialogueStateExited      += ReturnToState;
+        GameStateController.Instance.OnDialogueStateExited      += ResumeState;
         EvolutionManager.Instance.OnEvolutionStateEntered       += PauseState;
-        EvolutionManager.Instance.OnEvolutionStateExited        += ReturnToState;
+        EvolutionManager.Instance.OnEvolutionStateExited        += ResumeState;
 
         //--Button Array
         _pkmnButtons = new PokemonButton[]{};
@@ -47,7 +47,7 @@ public class UseItemFromBag_Pause : State<UI_PauseMenuStateMachine>
         StartCoroutine( SetInitialButton() );
     }
 
-    public override void ReturnToState(){
+    public override void ResumeState(){
         _bagDisplay.PartyDisplay.OnSubmittedButton += SetMemoryButton;
         _bagDisplay.PartyDisplay.SetPartyButtons_Interactable( true );
 
@@ -64,9 +64,9 @@ public class UseItemFromBag_Pause : State<UI_PauseMenuStateMachine>
         //--Events
         _bagDisplay.PartyDisplay.OnSubmittedButton              -= SetMemoryButton;
         GameStateController.Instance.OnDialogueStateEntered     -= PauseState;
-        GameStateController.Instance.OnDialogueStateExited      -= ReturnToState;
+        GameStateController.Instance.OnDialogueStateExited      -= ResumeState;
         EvolutionManager.Instance.OnEvolutionStateEntered       -= PauseState;
-        EvolutionManager.Instance.OnEvolutionStateExited        -= ReturnToState;
+        EvolutionManager.Instance.OnEvolutionStateExited        -= ResumeState;
 
         if( _bagDisplay.ItemSelected != null ){
             var itemCategory = _bagDisplay.ItemSelected.ItemSO.ItemCategory;

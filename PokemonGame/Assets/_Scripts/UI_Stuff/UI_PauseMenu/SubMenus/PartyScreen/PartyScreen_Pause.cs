@@ -50,7 +50,7 @@ public class PartyScreen_Pause : State<UI_PauseMenuStateMachine>, IPartyScreen
         StartCoroutine( SetInitialButton() );
     }
 
-    public override void ReturnToState()
+    public override void ResumeState()
     {
         _partyDisplay.SetPartyButtons_Interactable( true );
         StartCoroutine( SetInitialButton() );

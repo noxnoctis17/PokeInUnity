@@ -26,7 +26,7 @@ public class PokemonOptionMenu : State<UI_PauseMenuStateMachine>
         PauseMenuStateMachine = owner;
     }
 
-    public override void ReturnToState()
+    public override void ResumeState()
     {
         gameObject.SetActive( true );
         _optionButtons[0].ThisButton.Select();

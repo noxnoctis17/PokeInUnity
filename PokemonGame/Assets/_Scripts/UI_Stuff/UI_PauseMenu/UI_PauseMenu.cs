@@ -50,7 +50,7 @@ public class UI_PauseMenu : State<UI_PauseMenuStateMachine>
         StartCoroutine( SetInitialButton() );
     }
 
-    public override void ReturnToState()
+    public override void ResumeState()
     {
         //--Events
         ButtonEvents.OnButtonSubmitted += SetMemoryButton;
@@ -141,7 +141,7 @@ public class UI_PauseMenu : State<UI_PauseMenuStateMachine>
         ScaleOut();
         gameObject.SetActive( false );
         
-        if( GameStateController.Instance.CurrentStateEnum == GameStateEnum.PauseScreenState )
+        if( GameStateController.Instance.CurrentStateEnum == GameStateType.PauseScreenState )
             GameStateController.Instance.GameStateMachine.Pop();
     }
 

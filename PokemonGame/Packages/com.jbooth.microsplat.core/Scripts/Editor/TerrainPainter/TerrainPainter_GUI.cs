@@ -827,7 +827,7 @@ namespace JBooth.MicroSplat
          if (width != t.terrain.terrainData.alphamapWidth ||
             height != t.terrain.terrainData.alphamapHeight)
          {
-            Debug.LogError("Splat maps are not the same resolution as the index map");
+            Debug.LogError("Splat maps are not the same resolution as the index map : " + width + " != " + t.terrain.terrainData.alphamapWidth);
             return;
          }
          //Texture2D[] splats = t.terrain.terrainData.alphamapTextures;

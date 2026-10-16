@@ -37,7 +37,7 @@ public class BattleMenu_BaseState : State<PlayerBattleMenu>
         _battleMenu.PlayerInput.UIBattle.ReturnToPreviousUnit.performed -= OnReturnToPreviousUnit;
     }
 
-    public override void ReturnToState(){
+    public override void ResumeState(){
         //--Enable Menu Buttons
         _battleMenu.EnableMenuButtons();
         _battleMenu.PlayerInput.UIBattle.ReturnToPreviousUnit.performed += OnReturnToPreviousUnit;

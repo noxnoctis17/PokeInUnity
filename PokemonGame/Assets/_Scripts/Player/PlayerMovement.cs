@@ -23,11 +23,12 @@ public class PlayerMovement : MonoBehaviour
     private bool _isRunPressed;
     public bool AllowMovement { get; set; }
 
-    private void OnEnable(){
+    private void OnEnable()
+    {
         _playerTransform = transform;
         _cameraTransform = PlayerReferences.MainCameraTransform;
-        PlayerInput = new PlayerInput();
-        GetComponent<PlayerController>().SetPlayerInput( PlayerInput );
+        PlayerInput ??= new PlayerInput();
+        // GetComponent<PlayerController>().SetPlayerInput( PlayerInput );
         GetComponent<PlayerController>().SetPlayerMovement( this );
 
         PlayerInput.CharacterControls.Enable();
@@ -41,7 +42,8 @@ public class PlayerMovement : MonoBehaviour
         _animator.OnSpritePerspectiveChanged            += OnPerspectiveChanged;
     }
 
-    private void OnDisable(){
+    private void OnDisable()
+    {
         PlayerInput.CharacterControls.Disable();
         PlayerInput.CharacterControls.Walk.started      -= OnMovementInput;
         PlayerInput.CharacterControls.Walk.canceled     -= OnMovementInput;
@@ -53,29 +55,33 @@ public class PlayerMovement : MonoBehaviour
         _animator.OnSpritePerspectiveChanged            -= OnPerspectiveChanged;
     }
 
-    private void Update(){
+    private void Update()
+    {
         TrackMovement();
 
-        if( AllowMovement ){
-            if( _isRunPressed ){
+        if( AllowMovement )
+        {
+            if( _isRunPressed )
                 _characterController.Move( _currentRunMovement.MovementAxisCorrection( PlayerReferences.MainCameraTransform ) * ( Time.deltaTime * _speed ) );
-            } else {
+            else
                 _characterController.Move( _currentMovement.MovementAxisCorrection( PlayerReferences.MainCameraTransform ) * ( Time.deltaTime * _speed ) );
-            }
         }
     }
 
-    private void FixedUpdate(){
+    private void FixedUpdate()
+    {
         HandleRotation();
         HandleGravity();
     }
     
-    private void TrackMovement(){
+    private void TrackMovement()
+    {
         _animator.MoveX = _currentMovementInput.x;
         _animator.MoveY = _currentMovementInput.y;
     }
 
-    private void HandleRotation(){
+    private void HandleRotation()
+    {
         //--Position update
         Vector3 nextMoveDirection;
         nextMoveDirection.x = _currentMovement.x;
@@ -85,7 +91,8 @@ public class PlayerMovement : MonoBehaviour
         //--Current rotation
         Quaternion currentRotation = transform.rotation;
 
-        if( _isMovementPressed ){
+        if( _isMovementPressed )
+        {
             //--If moving, creates new rotation in new movement direction
             Quaternion targetRotation = Quaternion.LookRotation( nextMoveDirection.MovementAxisCorrection( PlayerReferences.MainCameraTransform ) );
             
@@ -94,19 +101,24 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    private void HandleGravity(){
-        if( _characterController.isGrounded ){
+    private void HandleGravity()
+    {
+        if( _characterController.isGrounded )
+        {
             float groundedGravity = -0.5f;
             _currentMovement.y = groundedGravity;
             _currentRunMovement.y = groundedGravity;
-        } else {
+        }
+        else
+        {
             float gravity = -5.8f;
             _currentMovement.y += gravity;
             _currentRunMovement.y += gravity;
         }
     }
 
-    private void OnMovementInput( InputAction.CallbackContext context ){
+    private void OnMovementInput( InputAction.CallbackContext context )
+    {
         _currentMovementInput = context.ReadValue<Vector2>();
         _currentMovement.x = _currentMovementInput.x;
         _currentMovement.z = _currentMovementInput.y;

@@ -124,7 +124,7 @@ public class BattleAI_CoordinationIntent
         //----------------------------------------------
         //--Defensive Switch Responses & Opportunities--
         //----------------------------------------------
-        if( HasCapabilityOfActionType( ActionType.DefensiveSwitch, pressureResponses ) )
+        if( HasCapabilityOfActionType( ActionType.DefensiveSwitch, pressureResponses ) && ourBench?.Count > 0 )
         {
             // Debug.LogError( $"defensive capability found!" );
             var responses = GetSwitchResponses( pressureResponses );
@@ -6975,7 +6975,7 @@ public class BattleAI_CoordinationIntent
                     bool theirAllyMoveHasPriority = false;
 
                     bool theirAllyTargetsUs = false;
-                    bool theirAllyTargetsOurAlly = false;
+                    // bool theirAllyTargetsOurAlly = false;
 
                     if( theirAllyHasIntent )
                     {
@@ -7563,7 +7563,7 @@ public class BattleAI_CoordinationIntent
                     bool theirAllyMoveHasPriority = false;
 
                     bool theirAllyTargetsUs = false;
-                    bool theirAllyTargetsOurAlly = false;
+                    // bool theirAllyTargetsOurAlly = false;
 
                     if( theirAllyHasIntent )
                     {

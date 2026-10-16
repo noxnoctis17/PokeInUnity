@@ -135,7 +135,6 @@ namespace JBooth.MicroSplat
          _DEBUG_SNOWSPARKLE,
          _CUSTOMSPLATTEXTURES,
          kNumFeatures,
-         _MASKBLEND, //--nox microsplat
       }
          
 
@@ -279,8 +278,7 @@ namespace JBooth.MicroSplat
          HeightBlended,
          UnityLinear,
          HybridHeightLinear,
-         NormalizedLinear,
-         MaskBlended //--nox microsplat
+         NormalizedLinear
       }
 
       public enum NormalMode
@@ -563,7 +561,10 @@ namespace JBooth.MicroSplat
                }
                else if (keywords.IsKeywordEnabled("_MSRENDERLOOP_UNITYURP") ||
                   keywords.IsKeywordEnabled("_MSRENDERLOOP_UNITYURP2020") ||
-                  keywords.IsKeywordEnabled("_MSRENDERLOOP_UNITYURP2021"))
+                  keywords.IsKeywordEnabled("_MSRENDERLOOP_UNITYURP2021") ||
+                  keywords.IsKeywordEnabled("_MSRENDERLOOP_UNITYURP2022") ||
+                  keywords.IsKeywordEnabled("_MSRENDERLOOP_UNITYURP6") ||
+                  keywords.IsKeywordEnabled("_MSRENDERLOOP_UNITYURP6P3"))
                {
                   lightingModeURP = (URPLightingMode)EditorGUILayout.EnumPopup(CLightingModeURP, lightingModeURP);
                }
@@ -816,10 +817,6 @@ namespace JBooth.MicroSplat
          else if (blendMode == BlendMode.HybridHeightLinear)
          {
             features.Add (GetFeatureName (DefineFeature._HYBRIDHEIGHTBLEND));
-         }
-         else if ( blendMode == BlendMode.MaskBlended ) //--nox microsplat
-         {
-            features.Add ( GetFeatureName ( DefineFeature._MASKBLEND ) );
          }
 
          if (pbrWorkflow == TextureArrayConfig.PBRWorkflow.Specular)
@@ -1372,9 +1369,6 @@ namespace JBooth.MicroSplat
          {
             blendMode = BlendMode.HybridHeightLinear;
          }
-         if ( HasFeature( keywords, DefineFeature._MASKBLEND ) ){ //--nox microsplat
-            blendMode = BlendMode.MaskBlended;
-         }
 
          lightingMode = LightingMode.Automatic;
          if (HasFeature (keywords, DefineFeature._SPECULARFROMMETALLIC))
@@ -1669,10 +1663,6 @@ namespace JBooth.MicroSplat
          if (blendMode == BlendMode.HybridHeightLinear)
          {
             sb.AppendLine ("      _HybridHeightBlendDistance(\"Hybrid Blend Distance\", Float) = 300");
-         }
-         if ( blendMode == BlendMode.MaskBlended ) //--nox microsplat
-         {
-            sb.AppendLine ("      _HybridHeightBlendDistance(\"Mask Blend Distance\", Float) = 300");
          }
 
          if (controlNoiseUV || System.Array.Exists<string>(features, e => e == "_GLOBALNOISEUV"))

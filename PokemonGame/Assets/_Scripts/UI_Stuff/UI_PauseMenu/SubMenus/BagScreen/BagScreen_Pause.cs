@@ -44,7 +44,7 @@ public class BagScreen_Pause : State<UI_PauseMenuStateMachine>, IBagScreen, IPar
         StartCoroutine( SetInitialButton() );
     }
 
-    public override void ReturnToState(){
+    public override void ResumeState(){
         Debug.Log( $"{this} ReturnToState()" );
         //--Enable Item Buttons
         _bagDisplay.SetItemButtons_Interactable( true );

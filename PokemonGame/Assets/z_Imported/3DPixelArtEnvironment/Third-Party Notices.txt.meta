@@ -5,3 +5,10 @@ TextScriptImporter:
   userData: 
   assetBundleName: 
   assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 270038
+  packageName: Critter Environment
+  packageVersion: 2.3.2
+  assetPath: Assets/z_Imported/3DPixelArtEnvironment/Third-Party Notices.txt
+  uploadId: 754948

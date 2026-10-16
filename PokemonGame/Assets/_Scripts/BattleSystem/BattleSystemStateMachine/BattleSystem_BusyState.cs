@@ -14,7 +14,7 @@ public class BattleSystem_BusyState : State<BattleSystem>
         _battleSystem.PlayerBattleMenu.OnPauseState?.Invoke();
     }
 
-    public override void ReturnToState()
+    public override void ResumeState()
     {
         _battleSystem.SetStateEnum( BattleStateEnum.Busy );
         _battleSystem.PlayerBattleMenu.OnPauseState?.Invoke();

@@ -35,7 +35,8 @@ public class PlayerBattleMenu : MonoBehaviour
 
     //================================================================================
 
-    private void OnEnable(){
+    private void OnEnable()
+    {
         Debug.Log( "Enable PlayerBattleMenu ");
         //--State Machine
         StateMachine = new StateStackMachine<PlayerBattleMenu>( this );
@@ -49,7 +50,7 @@ public class PlayerBattleMenu : MonoBehaviour
         // GameStateController.Instance.OnDialogueStateExited  += UnpauseMenu;
         
         //--Reference Assignments
-        PlayerInput = PlayerReferences.Instance.PlayerInput;
+        PlayerInput = GlobalReferences.Instance.PlayerInput;
         BUIActions = GetComponent<BattleUIActions>();
 
         //--Set Button Array

@@ -19,12 +19,10 @@ public class BattleTrainer
     public Dictionary<TrainerClasses, string> TrainerClassDB { get; private set; }
     public Action OnDefeated;
 
-    //--CPU Constructor
     public BattleTrainer(
         ControlType controller,
         string name,
-        TrainerClasses
-        trainerClass,
+        TrainerClasses trainerClass,
         GameObject trainerCenter,
         Sprite portrait,
         DialogueColorSO dialogueColor,
@@ -44,8 +42,7 @@ public class BattleTrainer
         DialogueColor = dialogueColor;
         BattleTheme = battleTheme;
         OnDefeated = onDefeated;
-        Party = CloneParty( party );
-        BattleSystem.OnBattlePartyUpdated?.Invoke( Party );
+        Party = CloneParty( party );            
     }
 
     private void SetClassDB()
@@ -64,6 +61,11 @@ public class BattleTrainer
             { TrainerClasses.Champion,      "Champion" },
             { TrainerClasses.Trainer,       "Trainer" },
         };
+    }
+
+    public void InitializePartyScreen()
+    {
+        BattleSystem.OnBattlePartyUpdated?.Invoke( Party ); //--any weird party display stuff is because of this! this is currently assuming only one party screen needs to be active!
     }
 
     private List<Pokemon> CloneParty( List<Pokemon> party )
@@ -119,6 +121,18 @@ public class BattleTrainer
         return clonedParty;
     }
 
+    public void ReplaceParty( List<Pokemon> newParty )
+    {
+        Party.Clear();
+        Party = CloneParty( newParty );
+    }
+
+    public void InitializePartyAtLevelCap( int level )
+    {
+        for( int i = 0; i < Party.Count; i++ )
+            Party[i].SetBattleLevelCap( level );
+    }
+
     public Pokemon GetHealthyPokemon( List<Pokemon> dontInclude = null )
     {
         var healthyPokemon = Party.Where( x => x.CurrentHP > 0 ).ToList();
@@ -154,7 +168,8 @@ public static class BattleTrainerFactory
 {
     public static BattleTrainer FromWild( List<Pokemon> wildParty )
     {
-        return new BattleTrainer(
+        return new BattleTrainer
+        (
             controller: ControlType.CPU,
             name: "Wild",
             trainerClass: TrainerClasses.None,
@@ -170,7 +185,8 @@ public static class BattleTrainerFactory
 
     public static BattleTrainer FromNPC( Trainer npc )
     {
-        return new BattleTrainer(
+        return new BattleTrainer
+        (
             controller: ControlType.CPU,
             name: npc.TrainerName,
             trainerClass: npc.TrainerClass,
@@ -182,12 +198,13 @@ public static class BattleTrainerFactory
             dialogueColor: npc.DialogueColor,
             onDefeated:
             npc.SetDefeated
-            );
+        );
     }
     
     public static BattleTrainer FromPlayer( PlayerTrainer player )
     {
-        return new BattleTrainer(
+        return new BattleTrainer
+        (
             controller: ControlType.Player,
             name: player.TrainerName,
             trainerClass: player.TrainerClass,
@@ -197,6 +214,22 @@ public static class BattleTrainerFactory
             portrait: player.Portrait,
             dialogueColor:
             player.DialogueColor
-            );
+        );
+    }
+
+    public static BattleTrainer FromStadiumTeam( StadiumTeam team, ControlType controlType, StadiumTrainer trainer )
+    {
+        return new BattleTrainer
+        (
+            controller:     controlType,
+            name:           team.TrainerName,
+            trainerClass:   team.TrainerClass,
+            trainerCenter:  trainer.TrainerCenter,
+            portrait:       team.TrainerSprites.Portrait,
+            dialogueColor:  team.DialogueColors,
+            party:          team.BuildParty(),
+            skillLevel:     100,
+            battleTheme:    team.BattleTheme
+        );
     }
 }

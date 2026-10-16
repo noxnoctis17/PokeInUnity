@@ -41,6 +41,7 @@ public class PartyDisplay : MonoBehaviour, IInitializeMeDaddy
         }
     }
 
+    //--Inactives Initializer --09/29/26
     public void Init()
     {
         _memberSlots = GetComponentsInChildren<PartyMember_UI>( true );
@@ -50,7 +51,6 @@ public class PartyDisplay : MonoBehaviour, IInitializeMeDaddy
 
         PlayerTrainer.OnPartyUpdated += SetParty;
         BattleSystem.OnBattlePartyUpdated += SetParty;
-        
 
         SetParty( PlayerTrainer.ActiveParty );
     }
@@ -96,7 +96,8 @@ public class PartyDisplay : MonoBehaviour, IInitializeMeDaddy
         }
     }
 
-    public void SetPartyButtons_Interactable( bool isInteractable ){
+    public void SetPartyButtons_Interactable( bool isInteractable )
+    {
         // Debug.Log( $"SetPartyButtons_Interactable: {isInteractable}" );
         foreach( PokemonButton button in _pkmnButtons ){
             button.ThisButton.interactable = isInteractable;

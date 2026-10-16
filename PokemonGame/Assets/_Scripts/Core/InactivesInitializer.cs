@@ -1,13 +1,12 @@
 using System.Collections;
 using UnityEngine;
-
 public class InactivesInitializer : MonoBehaviour
 {
     private IEnumerator Start()
     {
         yield return new WaitForEndOfFrame();
-        var partyDisplays = FindObjectsOfType<PartyDisplay>( true );
-        var bagDisplays = FindObjectsOfType<BagDisplay>( true );
+        var partyDisplays = FindObjectsByType<PartyDisplay>( FindObjectsInactive.Include, FindObjectsSortMode.None );
+        var bagDisplays = FindObjectsByType<BagDisplay>( FindObjectsInactive.Include, FindObjectsSortMode.None );
 
         //--Party Displays
         foreach( var obj in partyDisplays )

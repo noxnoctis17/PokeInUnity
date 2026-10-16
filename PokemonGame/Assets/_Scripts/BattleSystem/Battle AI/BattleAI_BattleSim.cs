@@ -1077,33 +1077,36 @@ public class BattleAI_BattleSim
 
             _onSwitchSimUnits = ( returnPokemon, switchCandidate ) =>
             {
-                if( bse.Attacker?.Pokemon == returnPokemon.Pokemon )
+                if( returnPokemon != null && switchCandidate != null )
                 {
-                    bse.Attacker = switchCandidate;
-                    bse.AttackerSwitched = true;
+                    if( bse.Attacker?.Pokemon == returnPokemon.Pokemon )
+                    {
+                        bse.Attacker = switchCandidate;
+                        bse.AttackerSwitched = true;
+                    }
+
+                    if( bse.AttackerAlly?.Pokemon == returnPokemon.Pokemon )
+                    {
+                        bse.AttackerAlly = switchCandidate;
+                        bse.AttackerAllySwitched = true;
+                    }
+
+                    if( bse.Opponent?.Pokemon == returnPokemon.Pokemon )
+                    {
+                        bse.Opponent = switchCandidate;
+                        bse.OpponentSwitched = true;
+                    }
+
+                    if( bse.OpponentAlly?.Pokemon == returnPokemon.Pokemon )
+                    {
+                        bse.OpponentAlly = switchCandidate;
+                        bse.OpponentAllySwitched = true;
+                    }
+
+                    UpdateActiveUnits( bse );
+
+                    bse.SwitchedPokemon.Add( switchCandidate, returnPokemon );
                 }
-
-                if( bse.AttackerAlly?.Pokemon == returnPokemon.Pokemon )
-                {
-                    bse.AttackerAlly = switchCandidate;
-                    bse.AttackerAllySwitched = true;
-                }
-
-                if( bse.Opponent?.Pokemon == returnPokemon.Pokemon )
-                {
-                    bse.Opponent = switchCandidate;
-                    bse.OpponentSwitched = true;
-                }
-
-                if( bse.OpponentAlly?.Pokemon == returnPokemon.Pokemon )
-                {
-                    bse.OpponentAlly = switchCandidate;
-                    bse.OpponentAllySwitched = true;
-                }
-
-                UpdateActiveUnits( bse );
-
-                bse.SwitchedPokemon.Add( switchCandidate, returnPokemon );
             };
 
             foreach( var target in module.Targets )
@@ -2531,26 +2534,41 @@ public class BattleAI_BattleSim
 
     public void RunSwitchModule( SimulatedUnit attacker, SimulatedUnit target, SimulatedUnit switchCandidate, SimulatedField field, SimulationModule sourceModule, CustomLogSession moduleLog = null )
     {   
-        if( !sourceModule.SwitchCompleted )
+        if( switchCandidate != null )
         {
-            moduleLog?.Add( $"(Round: {_rounds}) Running a Switch Module! {switchCandidate?.Name} is switching in for {attacker?.Name}, Opponent: {target?.Name}!" );
+            if( !sourceModule.SwitchCompleted )
+            {
+                moduleLog?.Add( $"(Round: {_rounds}) Running a Switch Module! {switchCandidate?.Name} is switching in for {attacker?.Name}, Opponent: {target?.Name}!" );
 
-            moduleLog?.Add( $"Applying switch action for incoming switch module!" );
-            moduleLog?.Add( $"Module's Current Attacker: {sourceModule.Attacker?.Name}, SimulatedUnit attacker: {attacker?.Name}" );
+                moduleLog?.Add( $"Applying switch action for incoming switch module!" );
+                moduleLog?.Add( $"Module's Current Attacker: {sourceModule.Attacker?.Name}, SimulatedUnit attacker: {attacker?.Name}" );
 
-            sourceModule.ApplySwitchAction();
-            
-            _onSwitchSimUnits?.Invoke( attacker, switchCandidate );
-            switchCandidate.CouldAct = true;
-            attacker.CouldAct = true;
+                sourceModule.ApplySwitchAction();
+                
+                _onSwitchSimUnits?.Invoke( attacker, switchCandidate );
+                switchCandidate.CouldAct = true;
+                attacker.CouldAct = true;
 
-            moduleLog?.Add( $"Switch action applied!" );
-            moduleLog?.Add( $"Module's Current Attacker: {sourceModule.Attacker?.Name}, SimulatedUnit attacker: {attacker?.Name}" );
+                moduleLog?.Add( $"Switch action applied!" );
+                moduleLog?.Add( $"Module's Current Attacker: {sourceModule.Attacker?.Name}, SimulatedUnit attacker: {attacker?.Name}" );
+            }
+            else
+                moduleLog?.Add( $"(Round: {_rounds}) Running a Switch Module! {attacker?.Name} has already switched in! Opponent: {target?.Name}!" );
+
+            Apply_SwitchInAbility( sourceModule.Attacker, target, field );
         }
         else
-            moduleLog?.Add( $"(Round: {_rounds}) Running a Switch Module! {attacker?.Name} has already switched in! Opponent: {target?.Name}!" );
-
-        Apply_SwitchInAbility( sourceModule.Attacker, target, field );
+        {
+            moduleLog?.Add( $"" );
+            moduleLog?.Add( $"" );
+            moduleLog?.Add( $"(Round: {_rounds}) SWITCH CANDIDATE IS NULL! Attacker: {attacker?.Name}, Target: {target?.Name}, Source Module: {sourceModule.Type}, Actor: {sourceModule.Actor?.Name}" );
+            moduleLog?.Add( $"(Round: {_rounds}) SWITCH CANDIDATE IS NULL! Attacker: {attacker?.Name}, Target: {target?.Name}, Source Module: {sourceModule.Type}, Actor: {sourceModule.Actor?.Name}" );
+            moduleLog?.Add( $"(Round: {_rounds}) SWITCH CANDIDATE IS NULL! Attacker: {attacker?.Name}, Target: {target?.Name}, Source Module: {sourceModule.Type}, Actor: {sourceModule.Actor?.Name}" );
+            moduleLog?.Add( $"(Round: {_rounds}) SWITCH CANDIDATE IS NULL! Attacker: {attacker?.Name}, Target: {target?.Name}, Source Module: {sourceModule.Type}, Actor: {sourceModule.Actor?.Name}" );
+            moduleLog?.Add( $"(Round: {_rounds}) SWITCH CANDIDATE IS NULL! Attacker: {attacker?.Name}, Target: {target?.Name}, Source Module: {sourceModule.Type}, Actor: {sourceModule.Actor?.Name}" );
+            moduleLog?.Add( $"" );
+            moduleLog?.Add( $"" );
+        }
     }
 
     public void RunSetupModule( SimulatedUnit attacker, SimulatedUnit target, SimulatedUnit switchCandidate, SimulatedField field, SimulationModule sourceModule, CustomLogSession moduleLog = null )

@@ -32,26 +32,26 @@ public class BattleController : MonoBehaviour
         _battleSystem.InitializeWildBattle( playerBattleTrainer, wildTrainer );
     }
 
-    public void InitTrainerBattle( BattleTrainer player, BattleTrainer cpu, BattleType battleType )
+    public void InitTrainerBattle( BattleTrainer player, BattleTrainer cpu, BattleType battleType, StadiumArena arena = null )
     {
         //--Push Game State
         GameStateController.Instance.GameStateMachine.Push( BattleState.Instance );
 
         //--Initialize Trainer Battle
         if( battleType == BattleType.TrainerSingles )
-            _battleSystem.InitializeTrainerSingles( player, cpu );
+            _battleSystem.InitializeTrainerSingles( player, cpu, arena );
 
         if( battleType == BattleType.TrainerDoubles )
-            _battleSystem.InitializeTrainerDoubles( player, cpu );
+            _battleSystem.InitializeTrainerDoubles( player, cpu, arena );
     }
 
-    public void InitAITrainerBattle( BattleType battleType, BattleTrainer topTrainer, BattleTrainer bottomTrainer )
+    public void InitAITrainerBattle( BattleTrainer topTrainer, BattleTrainer bottomTrainer, BattleType battleType, StadiumArena arena = null )
     {
         //--Push Game State
         GameStateController.Instance.GameStateMachine.Push( BattleState.Instance );
         
         //--Initialize AI Trainer Battle
         if( battleType == BattleType.AI_Singles )
-            _battleSystem.InitializeAISingles( topTrainer, bottomTrainer );
+            _battleSystem.InitializeAISingles( topTrainer, bottomTrainer, arena );
     }
 }

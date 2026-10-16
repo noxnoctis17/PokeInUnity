@@ -138,12 +138,6 @@
         },
         {
             "m_Id": "065d52d625c345209eab6a7a31e680bb"
-        },
-        {
-            "m_Id": "2edcefc0e26c4a0caede124907eae6d4"
-        },
-        {
-            "m_Id": "374074babc68474896af79f7dae4f200"
         }
     ],
     "m_GroupDatas": [
@@ -417,12 +411,6 @@
         "m_Blocks": [
             {
                 "m_Id": "0ddd36ccfb41491a94ed52ab9062c655"
-            },
-            {
-                "m_Id": "2edcefc0e26c4a0caede124907eae6d4"
-            },
-            {
-                "m_Id": "374074babc68474896af79f7dae4f200"
             }
         ]
     },
@@ -575,6 +563,12 @@
     ],
     "m_Dropdowns": [],
     "m_DropdownSelectedEntries": []
+}
+
+{
+    "m_SGVersion": 2,
+    "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalUnlitSubTarget",
+    "m_ObjectId": "07023d94ae294d95a9d8698d5d4efb2e"
 }
 
 {
@@ -1253,80 +1247,6 @@
 
 {
     "m_SGVersion": 0,
-    "m_Type": "UnityEditor.ShaderGraph.BlockNode",
-    "m_ObjectId": "2edcefc0e26c4a0caede124907eae6d4",
-    "m_Group": {
-        "m_Id": ""
-    },
-    "m_Name": "SurfaceDescription.Smoothness",
-    "m_DrawState": {
-        "m_Expanded": true,
-        "m_Position": {
-            "serializedVersion": "2",
-            "x": 0.0,
-            "y": 0.0,
-            "width": 0.0,
-            "height": 0.0
-        }
-    },
-    "m_Slots": [
-        {
-            "m_Id": "b66fde12831948a8aef7f62d710b1dce"
-        }
-    ],
-    "synonyms": [],
-    "m_Precision": 0,
-    "m_PreviewExpanded": true,
-    "m_DismissedVersion": 0,
-    "m_PreviewMode": 0,
-    "m_CustomColors": {
-        "m_SerializableColors": []
-    },
-    "m_SerializedDescriptor": "SurfaceDescription.Smoothness"
-}
-
-{
-    "m_SGVersion": 2,
-    "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalUnlitSubTarget",
-    "m_ObjectId": "348480b8f9814b4db3fde92ecda61ad5"
-}
-
-{
-    "m_SGVersion": 0,
-    "m_Type": "UnityEditor.ShaderGraph.BlockNode",
-    "m_ObjectId": "374074babc68474896af79f7dae4f200",
-    "m_Group": {
-        "m_Id": ""
-    },
-    "m_Name": "SurfaceDescription.Occlusion",
-    "m_DrawState": {
-        "m_Expanded": true,
-        "m_Position": {
-            "serializedVersion": "2",
-            "x": 0.0,
-            "y": 0.0,
-            "width": 0.0,
-            "height": 0.0
-        }
-    },
-    "m_Slots": [
-        {
-            "m_Id": "8857b0b789de47c28ad1196f209d2ec1"
-        }
-    ],
-    "synonyms": [],
-    "m_Precision": 0,
-    "m_PreviewExpanded": true,
-    "m_DismissedVersion": 0,
-    "m_PreviewMode": 0,
-    "m_CustomColors": {
-        "m_SerializableColors": []
-    },
-    "m_SerializedDescriptor": "SurfaceDescription.Occlusion"
-}
-
-{
-    "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.TangentMaterialSlot",
     "m_ObjectId": "3b8cd252f1534633aa6f8b591fb29763",
     "m_Id": 0,
@@ -1798,7 +1718,7 @@
     "m_ObjectId": "71d0abc105eb41fb9a773cba2ed1e2de",
     "m_Datas": [],
     "m_ActiveSubTarget": {
-        "m_Id": "348480b8f9814b4db3fde92ecda61ad5"
+        "m_Id": "07023d94ae294d95a9d8698d5d4efb2e"
     },
     "m_AllowMaterialOverride": false,
     "m_SurfaceType": 0,
@@ -1893,21 +1813,6 @@
         "z": 0.0,
         "w": 0.0
     },
-    "m_Labels": []
-}
-
-{
-    "m_SGVersion": 0,
-    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
-    "m_ObjectId": "8857b0b789de47c28ad1196f209d2ec1",
-    "m_Id": 0,
-    "m_DisplayName": "Ambient Occlusion",
-    "m_SlotType": 0,
-    "m_Hidden": false,
-    "m_ShaderOutputName": "Occlusion",
-    "m_StageCapability": 2,
-    "m_Value": 0.5,
-    "m_DefaultValue": 1.0,
     "m_Labels": []
 }
 
@@ -2257,21 +2162,6 @@
         "x": -981.0,
         "y": 139.0
     }
-}
-
-{
-    "m_SGVersion": 0,
-    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
-    "m_ObjectId": "b66fde12831948a8aef7f62d710b1dce",
-    "m_Id": 0,
-    "m_DisplayName": "Smoothness",
-    "m_SlotType": 0,
-    "m_Hidden": false,
-    "m_ShaderOutputName": "Smoothness",
-    "m_StageCapability": 2,
-    "m_Value": 0.0,
-    "m_DefaultValue": 0.5,
-    "m_Labels": []
 }
 
 {

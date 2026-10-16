@@ -28,7 +28,7 @@ public class UI_SaveScreen : State<UI_PauseMenuStateMachine>
         _loadButton.Setup( _pauseMenuStateMachine, this );
     }
 
-    public override void ReturnToState(){
+    public override void ResumeState(){
         OnSaveMade += UpdateSaveInfo;
     }
 

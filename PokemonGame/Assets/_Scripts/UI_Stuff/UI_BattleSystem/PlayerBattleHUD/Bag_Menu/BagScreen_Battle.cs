@@ -44,7 +44,7 @@ public class BagScreen_Battle : State<PlayerBattleMenu>, IBagScreen, IPartyScree
         StartCoroutine( SetInitialButton() );
     }
 
-    public override void ReturnToState(){
+    public override void ResumeState(){
         Debug.Log( $"{this} ReturnToState()" );
         //--Enable Item Buttons
         _bagDisplay.SetItemButtons_Interactable( true );

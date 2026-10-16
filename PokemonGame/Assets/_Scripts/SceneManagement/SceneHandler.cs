@@ -9,10 +9,12 @@ using UnityEngine.SceneManagement;
 public class SceneHandler : MonoBehaviour
 {
     public static SceneHandler Instance;
+    [SerializeField] private SceneDetails _stadiumScene;
     [SerializeField] private SceneDetails _gameplayScene;
     [SerializeField] private List<SceneDetails> _overworldScenes;
     [SerializeField] private List<SceneDetails> _indoorScenes;
     public SceneDetails ActiveScene { get; private set; }
+    public SceneDetails StadiumScene => _stadiumScene;
     public SceneDetails GameplayScene => _gameplayScene;
     public List<SceneDetails> OverworldScenes => _overworldScenes;
 
@@ -61,7 +63,7 @@ public class SceneHandler : MonoBehaviour
     public List<SavableEntity> GetSceneSavables( SceneDetails sceneDetails )
     {
         var thisScene = SceneManager.GetSceneByName( sceneDetails.SceneName );
-        var savableEntities = FindObjectsOfType<SavableEntity>().Where( s => s.gameObject.scene == thisScene ).ToList();
+        var savableEntities = FindObjectsByType<SavableEntity>( FindObjectsSortMode.None ).Where( s => s.gameObject.scene == thisScene ).ToList();
 
         return savableEntities;
     }

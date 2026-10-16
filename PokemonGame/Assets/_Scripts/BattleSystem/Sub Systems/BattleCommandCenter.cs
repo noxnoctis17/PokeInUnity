@@ -1196,7 +1196,8 @@ public class BattleCommandCenter : MonoBehaviour
 //--------------------------------------------[ RUN COMMAND ]-----------------------------------------------
 //-------------------------------------------------------------------------------------------------------
 
-    public IEnumerator PerformRunFromBattleCommand(){
+    public IEnumerator PerformRunFromBattleCommand()
+    {
         // Debug.Log( "You got away!" );
         yield return new WaitForSeconds( 1f );
         BattleSystem.EndBattle();

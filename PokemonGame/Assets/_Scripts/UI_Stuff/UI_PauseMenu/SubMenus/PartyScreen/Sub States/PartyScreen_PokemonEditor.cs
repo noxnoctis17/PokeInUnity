@@ -22,7 +22,7 @@ public class PartyScreen_PokemonEditor : State<UI_PauseMenuStateMachine>
         _editorButtons[0].ThisButton.Select();
     }
 
-    public override void ReturnToState()
+    public override void ResumeState()
     {
     
     }

@@ -23,7 +23,7 @@ public class UseItemFromBag_Battle : State<PlayerBattleMenu>
         //--Events
         _bagDisplay.PartyDisplay.OnSubmittedButton += SetMemoryButton;
         GameStateController.Instance.OnDialogueStateEntered += PauseState;
-        GameStateController.Instance.OnDialogueStateExited += ReturnToState;
+        GameStateController.Instance.OnDialogueStateExited += ResumeState;
 
         //--Button Array
         _pkmnButtons = new PokemonButton[]{};
@@ -35,7 +35,7 @@ public class UseItemFromBag_Battle : State<PlayerBattleMenu>
         StartCoroutine( SetInitialButton() );
     }
 
-    public override void ReturnToState(){
+    public override void ResumeState(){
         _bagDisplay.PartyDisplay.OnSubmittedButton += SetMemoryButton;
         _bagDisplay.PartyDisplay.SetPartyButtons_Interactable( true );
 
@@ -52,7 +52,7 @@ public class UseItemFromBag_Battle : State<PlayerBattleMenu>
         //--Events
         _bagDisplay.PartyDisplay.OnSubmittedButton -= SetMemoryButton;
         GameStateController.Instance.OnDialogueStateEntered -= PauseState;
-        GameStateController.Instance.OnDialogueStateExited -= ReturnToState;
+        GameStateController.Instance.OnDialogueStateExited -= ResumeState;
 
         _bagDisplay.PartyDisplay.SetPartyButtons_Interactable( false );
     }

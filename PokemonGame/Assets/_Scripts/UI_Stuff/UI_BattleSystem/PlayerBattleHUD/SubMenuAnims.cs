@@ -8,14 +8,14 @@ public class SubMenuAnims : MonoBehaviour
     private void OnEnable(){
         BattleUIActions.OnCommandUsed += HideMenuOnCommandUsed;
         _menuOutline.SetActive(true);
-        LeanTween.moveLocalX(gameObject, 0f, 0.05f);
-        LeanTween.moveLocalX(_menuOutline, 0f, 0.2f);
+        // LeanTween.moveLocalX(gameObject, 0f, 0.05f);
+        // LeanTween.moveLocalX(_menuOutline, 0f, 0.2f);
     }
 
     private void OnDisable(){
         BattleUIActions.OnCommandUsed -= HideMenuOnCommandUsed;
-        LeanTween.moveLocalX(gameObject, -25f, 0f);
-        LeanTween.moveLocalX(_menuOutline, -528f, 0.2f);
+        // LeanTween.moveLocalX(gameObject, -25f, 0f);
+        // LeanTween.moveLocalX(_menuOutline, -528f, 0.2f);
 
         //--PRIVATE FUNCTIONS ARE COOL
         #pragma warning disable CS8321

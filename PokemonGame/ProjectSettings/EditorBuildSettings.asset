@@ -9,7 +9,7 @@ EditorBuildSettings:
     path: Assets/Scenes/Core/Gameplay.unity
     guid: e9d93c3be9a1f3046b653685376ae864
   - enabled: 1
-    path: Assets/Scenes/Core/SceneManagement.unity
+    path: Assets/Scenes/Core/Bootstrap.unity
     guid: e34999d07bd451842b3f6d1ffe3212b9
   - enabled: 1
     path: Assets/Scenes/Towns/InitiaTown/InitiaTown.unity
@@ -26,4 +26,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Stadium/Stadium.unity
     guid: 1bb2040b39b12974698e56dcfaa9595c
-  m_configObjects: {}
+  m_configObjects:
+    com.unity.input.settings: {fileID: 11400000, guid: 273954a54829b194babd4e5a29263310, type: 2}
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: a7e013922887e864da1abd9d68999244, type: 3}
+  m_UseUCBPForAssetBundles: 0

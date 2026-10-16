@@ -46,7 +46,7 @@ public class EvolutionManager : State<GameStateController>
         }
     }
 
-    public override void ReturnToState(){
+    public override void ResumeState(){
         OnEvolutionStateEntered?.Invoke();
         PlayerReferences.Instance.PlayerController.EnableUI();
     }

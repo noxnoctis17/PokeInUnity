@@ -43,7 +43,8 @@ public class Trainer : MonoBehaviour, IInteractable, ISavable
     //--dialogue when there's no response event to trigger one.
     //--11/30/25 you can probably just set a bool lol. "auto trigger battle?" and if it's true you trigger a battle.
     //--i assume this is going to be for forced battles after dialogue, mostly against the evil team
-	public void Interact(){
+	public void Interact()
+    {
         Debug.Log( $"You've Interacted With Trainer {this}!" );
         if( !_isDefeated || _isRematchable )
         {
@@ -124,7 +125,7 @@ public class Trainer : MonoBehaviour, IInteractable, ISavable
         //--Build Opposing Trainer
         BattleTrainer opposingBattleTrainer = BattleTrainerFactory.FromNPC( _opposingTrainer );
 
-        BattleController.Instance.InitAITrainerBattle( BattleType, thisBattleTrainer, opposingBattleTrainer );
+        BattleController.Instance.InitAITrainerBattle( thisBattleTrainer, opposingBattleTrainer, BattleType );
     }
 
     private bool CheckIfBattlePossible()

@@ -55,7 +55,7 @@ Texture2D:
   m_Name: curveTex
   m_ImageContentsHash:
     serializedVersion: 2
-    Hash: 13c00f8a87cfd0f97e0fe922dea441fc
+    Hash: 00000000000000000000000000000000
   m_IsAlphaChannelOptional: 0
   serializedVersion: 3
   m_Width: 256
@@ -101,7 +101,7 @@ Texture2D:
   m_Name: paramTex
   m_ImageContentsHash:
     serializedVersion: 2
-    Hash: 8c2191c490563c338a86fc0935b5e8e5
+    Hash: 00000000000000000000000000000000
   m_IsAlphaChannelOptional: 0
   serializedVersion: 3
   m_Width: 4

@@ -1,0 +1,109 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54f9b04ed14c96249925247902141fca, type: 3}
+  m_Name: CatchSprites
+  m_EditorClassIdentifier: 
+  _portrait: {fileID: 21300000, guid: 54a8c040590f5db4c88b5dd32e611670, type: 3}
+  _idle:
+    _up:
+    - {fileID: 1543359966, guid: 264905533f028854689968ae5b3a0da3, type: 3}
+    _down:
+    - {fileID: -436359718, guid: 264905533f028854689968ae5b3a0da3, type: 3}
+    _left:
+    - {fileID: 395595644, guid: 264905533f028854689968ae5b3a0da3, type: 3}
+    _right:
+    - {fileID: -1004738257, guid: 264905533f028854689968ae5b3a0da3, type: 3}
+    _upLeft:
+    - {fileID: 97900761, guid: 264905533f028854689968ae5b3a0da3, type: 3}
+    _upRight:
+    - {fileID: -2041992529, guid: 264905533f028854689968ae5b3a0da3, type: 3}
+    _downLeft:
+    - {fileID: -1945945442, guid: 264905533f028854689968ae5b3a0da3, type: 3}
+    _downRight:
+    - {fileID: 1623942102, guid: 264905533f028854689968ae5b3a0da3, type: 3}
+  _idleBreak:
+    _up: []
+    _down: []
+    _left: []
+    _right: []
+    _upLeft: []
+    _upRight: []
+    _downLeft: []
+    _downRight: []
+  _walk:
+    _up:
+    - {fileID: 1543359966, guid: 264905533f028854689968ae5b3a0da3, type: 3}
+    _down:
+    - {fileID: 1335551054, guid: 7b355435ed899614e8e4b9ae32eafe9a, type: 3}
+    - {fileID: -754055444, guid: 7b355435ed899614e8e4b9ae32eafe9a, type: 3}
+    - {fileID: 1767350674, guid: 7b355435ed899614e8e4b9ae32eafe9a, type: 3}
+    - {fileID: -436359718, guid: 264905533f028854689968ae5b3a0da3, type: 3}
+    _left:
+    - {fileID: 395595644, guid: 264905533f028854689968ae5b3a0da3, type: 3}
+    _right:
+    - {fileID: -1004738257, guid: 264905533f028854689968ae5b3a0da3, type: 3}
+    _upLeft:
+    - {fileID: 97900761, guid: 264905533f028854689968ae5b3a0da3, type: 3}
+    _upRight:
+    - {fileID: -2041992529, guid: 264905533f028854689968ae5b3a0da3, type: 3}
+    _downLeft:
+    - {fileID: -1945945442, guid: 264905533f028854689968ae5b3a0da3, type: 3}
+    _downRight:
+    - {fileID: 1623942102, guid: 264905533f028854689968ae5b3a0da3, type: 3}
+  _run:
+    _up: []
+    _down: []
+    _left: []
+    _right: []
+    _upLeft: []
+    _upRight: []
+    _downLeft: []
+    _downRight: []
+  _battleIdle:
+    _up: []
+    _down: []
+    _left: []
+    _right: []
+    _upLeft: []
+    _upRight: []
+    _downLeft: []
+    _downRight: []
+  _throwBall:
+    _up: []
+    _down: []
+    _left: []
+    _right: []
+    _upLeft: []
+    _upRight: []
+    _downLeft: []
+    _downRight: []
+  _surf:
+    _up: []
+    _down: []
+    _left: []
+    _right: []
+    _upLeft: []
+    _upRight: []
+    _downLeft: []
+    _downRight: []
+  _ledgeJump:
+    _up: []
+    _down:
+    - {fileID: 2050179459, guid: abc19bf7d7b2c214987a2a4a1073dd18, type: 3}
+    - {fileID: -675364378, guid: abc19bf7d7b2c214987a2a4a1073dd18, type: 3}
+    - {fileID: -1801042228, guid: abc19bf7d7b2c214987a2a4a1073dd18, type: 3}
+    _left: []
+    _right: []
+    _upLeft: []
+    _upRight: []
+    _downLeft: []
+    _downRight: []

@@ -5,139 +5,86 @@ using UnityEngine;
 
 public class Character_IdleState : State<CharacterAnimator>
 {
-    private CharacterAnimator _stateMachine;
+    private CharacterAnimator _animator;
+    private SpriteSheet _idleSprites;
     private SpritePerspective _spritePerspective;
     private List<Sprite> _currentAnimSheet;
-    [SerializeField] private List<Sprite> _idleUpSprites;
-    [SerializeField] private List<Sprite> _idleDownSprites;
-    [SerializeField] private List<Sprite> _idleLeftSprites;
-    [SerializeField] private List<Sprite> _idleRightSprites;
-    [SerializeField] private List<Sprite> _idleUpLeftSprites;
-    [SerializeField] private List<Sprite> _idleUpRightSprites;
-    [SerializeField] private List<Sprite> _idleDownLeftSprites;
-    [SerializeField] private List<Sprite> _idleDownRightSprites;
 
-    public override void EnterState( CharacterAnimator sm ){
-        _stateMachine = sm;
-        // _stateMachine.OnSpritePerspectiveChanged += ChangePerspective;
-        _stateMachine.SpriteAnimator.Start();
+    public override void EnterState( CharacterAnimator sm )
+    {
+        _currentAnimSheet = new();
+        _animator = sm;
+        _idleSprites = _animator.SpriteSheets.Idle;
+        _animator.SpriteAnimator.Start();
     }
 
-    public override void UpdateState(){
+    public override void UpdateState()
+    {
         ChangePerspective();
     }
 
-    public override void ReturnToState(){
-        // _stateMachine.OnSpritePerspectiveChanged += ChangePerspective;
-        _stateMachine.SpriteAnimator.Start();
-        // ChangePerspective( _stateMachine.SpritePerspective );
+    public override void ResumeState()
+    {
+        _animator.SpriteAnimator.Start();
     }
 
-    public override void PauseState(){
-        // _stateMachine.OnSpritePerspectiveChanged -= ChangePerspective;
+    public override void PauseState()
+    {
     }
 
-    public override void ExitState(){
-        // _stateMachine.OnSpritePerspectiveChanged -= ChangePerspective;
+    public override void ExitState()
+    {
     }
 
-    // private void ChangePerspective( SpritePerspective perspective ){
-    //     _spritePerspective = perspective;
-
-    //      //--Assigns idle sprites based on facing direction/transform forward
-    //     switch( _spritePerspective ){
-    //         case SpritePerspective.Up:
-    //             _currentAnimSheet = _idleUpSprites;
-
-    //         break;
-
-    //         case SpritePerspective.Down:
-    //             _currentAnimSheet = _idleDownSprites;
-
-    //         break;
-
-    //         case SpritePerspective.Left:
-    //             _currentAnimSheet = _idleLeftSprites;
-
-    //         break;
-
-    //         case SpritePerspective.Right:
-    //             _currentAnimSheet = _idleRightSprites;
-
-    //         break;
-
-    //         case SpritePerspective.UpLeft:
-    //             _currentAnimSheet = _idleUpLeftSprites;
-
-    //         break;
-
-    //         case SpritePerspective.UpRight:
-    //             _currentAnimSheet = _idleUpRightSprites;
-
-    //         break;
-
-    //         case SpritePerspective.DownLeft:
-    //             _currentAnimSheet = _idleDownLeftSprites;
-
-    //         break;
-
-    //         case SpritePerspective.DownRight:
-    //             _currentAnimSheet = _idleDownRightSprites;
-
-    //         break;
-
-    //     }
-
-    //     _stateMachine.SetSpriteSheet( _currentAnimSheet );
-    // }
-
-    private void ChangePerspective(){
-        _spritePerspective = _stateMachine.SpritePerspective;
+    private void ChangePerspective()
+    {
+        _spritePerspective = _animator.SpritePerspective;
 
          //--Assigns idle sprites based on facing direction/transform forward
-        switch( _spritePerspective ){
+        switch( _spritePerspective )
+        {
             case SpritePerspective.Up:
-                _currentAnimSheet = _idleUpSprites;
+                _currentAnimSheet = _idleSprites.Up;
 
             break;
 
             case SpritePerspective.Down:
-                _currentAnimSheet = _idleDownSprites;
+                _currentAnimSheet = _idleSprites.Down;
 
             break;
 
             case SpritePerspective.Left:
-                _currentAnimSheet = _idleLeftSprites;
+                _currentAnimSheet = _idleSprites.Left;
 
             break;
 
             case SpritePerspective.Right:
-                _currentAnimSheet = _idleRightSprites;
+                _currentAnimSheet = _idleSprites.Right;
 
             break;
 
             case SpritePerspective.UpLeft:
-                _currentAnimSheet = _idleUpLeftSprites;
+                _currentAnimSheet = _idleSprites.UpLeft;
 
             break;
 
             case SpritePerspective.UpRight:
-                _currentAnimSheet = _idleUpRightSprites;
+                _currentAnimSheet = _idleSprites.UpRight;
 
             break;
 
             case SpritePerspective.DownLeft:
-                _currentAnimSheet = _idleDownLeftSprites;
+                _currentAnimSheet = _idleSprites.DownLeft;
 
             break;
 
             case SpritePerspective.DownRight:
-                _currentAnimSheet = _idleDownRightSprites;
+                _currentAnimSheet = _idleSprites.DownRight;
 
             break;
 
         }
 
-        _stateMachine.SetSpriteSheet( _currentAnimSheet );
+        _animator.SetSpriteSheet( _currentAnimSheet );
     }
 }

@@ -7,7 +7,7 @@ public class WeatherController : MonoBehaviour
     public WeatherListener CurrentListener { get; private set; }
     public WeatherConditionID CurrentWeather { get; private set; }
     public Action<WeatherConditionID> OnChangeWeather;
-    public Action<WeatherListener> OnSubscribeToWC;
+    public Action<WeatherListener> OnSubscribeToWeatherController;
     public Action<WeatherListener> OnLeaveWC;
 
     //--eventually what i should do is create "weather profiles" using a ScriptableObject, that i can use to define lighting temperature/color,
@@ -20,7 +20,7 @@ public class WeatherController : MonoBehaviour
     {
         Instance = this;
         OnChangeWeather += SetCurrentWeather;
-        OnSubscribeToWC += AssignCurrentListener;
+        OnSubscribeToWeatherController += AssignCurrentListener;
         OnLeaveWC += LeaveCurrentListener;
     }
 

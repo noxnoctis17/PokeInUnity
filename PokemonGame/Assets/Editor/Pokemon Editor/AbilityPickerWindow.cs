@@ -66,7 +66,7 @@ public class AbilityPickerWindow : EditorWindow
     private void DrawSearchBar()
     {
         EditorGUI.BeginChangeCheck();
-        GUI.SetNextControlName("AbilitySearch");
+        GUI.SetNextControlName( "AbilitySearch" );
 
         _search = EditorGUILayout.TextField( "Search", _search );
 

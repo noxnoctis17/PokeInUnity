@@ -2287,7 +2287,9 @@ public class BattleAI_CandidateSelectors
             actualTarget = attackerSim;
 
             attackerTargets.Add( actualTarget );
-            attackerTargets.Add( attackerAllySim );
+            
+            if( ally != null )
+                attackerTargets.Add( attackerAllySim );
         }
 
         if( bestMove.MoveTarget == MoveTarget.AllField )
@@ -2295,9 +2297,13 @@ public class BattleAI_CandidateSelectors
             actualTarget = attackerSim;
 
             attackerTargets.Add( actualTarget );
-            attackerTargets.Add( attackerAllySim );
             attackerTargets.Add( opponentSim );
-            attackerTargets.Add( opponentAllySim );
+
+            if( ally != null )
+                attackerTargets.Add( attackerAllySim );
+
+            if( targetAlly != null )
+                attackerTargets.Add( opponentAllySim );
         }
 
         //--This should probably end up being based on the job's opponent information when it's available...

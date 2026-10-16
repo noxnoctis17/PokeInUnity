@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.Remoting.Messaging;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class WeatherListener : MonoBehaviour
@@ -19,8 +20,8 @@ public class WeatherListener : MonoBehaviour
     private void Start()
     {
         WeatherController.Instance.OnChangeWeather += ChangeWeather;
-        WeatherController.Instance.OnSubscribeToWC?.Invoke( this );
-        _sunCanvas.worldCamera = PlayerReferences.MainCameraTransform.GetComponent<Camera>();
+        WeatherController.Instance.OnSubscribeToWeatherController?.Invoke( this );
+        _sunCanvas.worldCamera = GlobalReferences.Instance.MainCameraTransform.GetComponent<Camera>();
         
         ChangeWeather( _defaultAreaWeather );
     }
@@ -30,6 +31,13 @@ public class WeatherListener : MonoBehaviour
         WeatherController.Instance.OnChangeWeather -= ChangeWeather;
         WeatherController.Instance.OnLeaveWC?.Invoke( this );
     }
+
+    //--10/11/26--1:28am--
+    //--Weather Listener needs a way for the weather to be placed in the correct location
+    //--Assuming weather is going to take effect per route, or per area, we'll need a way to gracefully move
+    //--the weather effects as the player travels around the overworld
+    //--for stadiums, it can simply remain at 0, 0, 0, or in whatever position makes sense for that stadium
+    //--------------------
 
     private void ChangeWeather( WeatherConditionID weatherID )
     {

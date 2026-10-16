@@ -10,76 +10,42 @@ public enum SpritePerspective { Up, Down, Left, Right, UpLeft, UpRight, DownLeft
 
 public class CharacterAnimator : MonoBehaviour
 {
+    //==[STATE MACHINE]==
+    public StateStackMachine<CharacterAnimator> StateMachine;
+
+    //==[STATES]==
+    [SerializeField] private Character_IdleState _idleState; //--Use direct reference to the specific state script instead of the generic State<> class!
+    [SerializeField] private Character_WalkingState _walkingState; //--Use direct reference to the specific state script instead of the generic State<> class!
+    [SerializeField] private Character_RunningState _runningState; //--Use direct reference to the specific state script instead of the generic State<> class!
+    [SerializeField] private Character_LedgeHopState _ledgeHopState; //--Use direct reference to the specific state script instead of the generic State<> class!
+
     //==[REFERENCES]==
     private SpriteRenderer _spriteRenderer;
     public SpriteAnimator SpriteAnimator { get; private set; }
     private Transform _camera;
     [SerializeField] private Transform _parentTransform;
-
-    //==[STATE MACHINE]==
-    public StateStackMachine<CharacterAnimator> StateMachine;
-
-    //==[SPRITES]==
-    //--Current Sheet
+    [SerializeField] private CharacterSpritesSO _spriteSheets;
     private List<Sprite> _currentAnimSheet;
-    //--Break Glass Incase of Emergency
     private List<Sprite> _defaultAnimSheet;
+    public CharacterSpritesSO SpriteSheets => _spriteSheets;
 
-    //--Idle
-    [SerializeField] private List<Sprite> _idleUpSprites;
-    [SerializeField] private List<Sprite> _idleDownSprites;
-    [SerializeField] private List<Sprite> _idleLeftSprites;
-    [SerializeField] private List<Sprite> _idleRightSprites;
-    [SerializeField] private List<Sprite> _idleUpLeftSprites;
-    [SerializeField] private List<Sprite> _idleUpRightSprites;
-    [SerializeField] private List<Sprite> _idleDownLeftSprites;
-    [SerializeField] private List<Sprite> _idleDownRightSprites;
-
-    //--Idle Getters for Shadows
-    public List<Sprite> IdleUpSprites => _idleUpSprites;
-    public List<Sprite> IdleDownSprites => _idleDownSprites;
-    public List<Sprite> IdleLeftSprites => _idleLeftSprites;
-    public List<Sprite> IdleRightSprites => _idleRightSprites;
-    public List<Sprite> IdleUpLeftSprites => _idleUpLeftSprites;
-    public List<Sprite> IdleUpRightSprites => _idleUpRightSprites;
-    public List<Sprite> IdleDownLeftSprites => _idleDownLeftSprites;
-    public List<Sprite> IdleDownRightSprites => _idleDownRightSprites;
-
-    //==[PARAMETERS]==
+    //==[ANIMATOR PARAMETERS]==
     public float MoveX { get; set; }
     public float MoveY { get; set; }
     public bool IsWalking { get; set; }
     public bool IsRunning { get; set; } //--Implement running lol
-
-    //==[ROTATION STEP CONSTANT]==
-    private const float _rotationStep = 22.5f;
-
     public SpritePerspective SpritePerspective { get; private set; }
     public Action<SpritePerspective> OnSpritePerspectiveChanged;
-
     public FacingDirection FacingDirection { get; private set; }
-    public Action<FacingDirection> OnFacingDirectionChanged;
+    private const float _rotationStep = 22.5f;
 
-
-    //==[STATES]==
-    [SerializeField] private State<CharacterAnimator> _idleState;
-    [SerializeField] private State<CharacterAnimator> _walkingState;
-    [SerializeField] private State<CharacterAnimator> _runningState;
-    [SerializeField] private State<CharacterAnimator> _ledgeHopState;
-
-
-    private void Start(){
-        _spriteRenderer = GetComponent<SpriteRenderer>();
-        SpriteAnimator = new SpriteAnimator( _spriteRenderer );
-        _camera = PlayerReferences.MainCameraTransform;
-
-        StateMachine = new( this );
-        StateMachine.Push( _idleState );
-
-        _defaultAnimSheet = _idleDownSprites;
+    private void Start()
+    {
+        Init();
     }
 
-    private void Update(){
+    private void Update()
+    {
         DetectWalking();
         StateMachine.Update();
         SpriteAnimator.HandleUpdate();
@@ -87,11 +53,30 @@ public class CharacterAnimator : MonoBehaviour
         Billboard();
     }
 
-    private void Billboard(){
+    public void Setup( CharacterSpritesSO spriteSheets )
+    {
+        _spriteSheets = spriteSheets;
+    }
+
+    private void Init()
+    {
+        _spriteRenderer = GetComponent<SpriteRenderer>();
+        SpriteAnimator = new SpriteAnimator( _spriteRenderer );
+        _camera = PlayerReferences.MainCameraTransform;
+
+        StateMachine = new( this );
+        StateMachine.Push( _idleState );
+
+        _defaultAnimSheet = _spriteSheets.Idle.Down;
+    }
+
+    private void Billboard()
+    {
         transform.forward = _camera.forward;
     }
 
-    private void AssignAnimations( List<Sprite> animation ){
+    private void AssignAnimations( List<Sprite> animation )
+    {
         if( animation.Count > 0 )
             SpriteAnimator.AnimationFrames = animation;
         else
@@ -141,7 +126,8 @@ public class CharacterAnimator : MonoBehaviour
             StateMachine.Push( _walkingState );
     }
 
-    public void SetSpriteSheet( List<Sprite> sprites ){
+    public void SetSpriteSheet( List<Sprite> sprites )
+    {
         _currentAnimSheet = sprites;
 
         AssignAnimations( _currentAnimSheet );

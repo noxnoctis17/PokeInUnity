@@ -17,7 +17,9 @@ public class Character_LedgeHopState : State<CharacterAnimator>
     [SerializeField] private List<Sprite> _ledgeHopDownLeftSprites;
     [SerializeField] private List<Sprite> _ledgeHopDownRightSprites;
 
-    public override void EnterState( CharacterAnimator sm ){
+    public override void EnterState( CharacterAnimator sm )
+    {
+        _currentAnimSheet = new();
         _stateMachine = sm;
         _stateMachine.SpriteAnimator.Start();
         ChangePerspective();
@@ -27,7 +29,7 @@ public class Character_LedgeHopState : State<CharacterAnimator>
         
     }
 
-    public override void ReturnToState(){
+    public override void ResumeState(){
         _stateMachine.SpriteAnimator.Start();
         ChangePerspective();
     }

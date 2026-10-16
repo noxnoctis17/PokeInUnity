@@ -36,7 +36,7 @@ public class FightMenu : State<PlayerBattleMenu>
         // BattleUIActions.OnFightMenuOpened?.Invoke(); //--These were probably for animations or whatever
     }
 
-    public override void ReturnToState()
+    public override void ResumeState()
     {
         SelectMemoryButton();
     }

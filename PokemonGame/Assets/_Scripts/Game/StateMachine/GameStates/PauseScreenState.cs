@@ -18,12 +18,12 @@ public class PauseScreenState : State<GameStateController>
         Debug.Log( $"Entered State: {this}" );
         _gameStateController = owner;
 
-        _gameStateController.ChangeGameStateEnum( GameStateEnum.PauseScreenState );
+        _gameStateController.ChangeGameStateEnum( GameStateType.PauseScreenState );
     }
 
-    public override void ReturnToState(){
+    public override void ResumeState(){
         Debug.Log( $"Return to State: {this}" );
-        _gameStateController.ChangeGameStateEnum( GameStateEnum.PauseScreenState );
+        _gameStateController.ChangeGameStateEnum( GameStateType.PauseScreenState );
         PlayerReferences.Instance.PlayerController.EnableUI();
     }
 

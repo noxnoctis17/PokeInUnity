@@ -14,17 +14,24 @@ public class UI_TitleScreen : MonoBehaviour
     [SerializeField] private Button _optionsButton;
     [SerializeField] private Button _quitButton;
     [SerializeField] private Image _fade;
+    [SerializeField] private GameObject _playerPlatform;
 
     private Button[] _buttons;
     private Button _initialButton;
     public Button LastButton { get; private set; }
 
-    private void Start()
+    private void OnEnable()
     {
         SceneHandler = SceneHandler.Instance;
-        GameStateController.Instance.PushGameState( TitleScreenState.Instance );
 
         _buttons = new Button[]{ _freeRoamButton, _stadiumButton, _optionsButton, _quitButton };
+
+        foreach( var b in _buttons)
+        {
+            if( b.TryGetComponent<UI_TitleScreenSceneLoaderButton>( out var tsslb ) )
+                tsslb.Setup( this );
+        }
+
         _initialButton = _freeRoamButton;
         StartCoroutine( SetInitialButton() );
     }
@@ -37,29 +44,34 @@ public class UI_TitleScreen : MonoBehaviour
     public IEnumerator LoadOverworld()
     {
         yield return null;
-        yield return _fade.DOFade( 255, 0.5f );
+        yield return _fade.DOFade( 255, 2f ).WaitForCompletion();
 
         yield return SceneHandler.LoadOverworld();
         yield return null;
 
+        GameStateController.Instance.StartFreeRoam();
         gameObject.SetActive( false );
-        yield return _fade.DOFade( 0, 1f );
+
+        yield return _fade.DOFade( 0, 2f ).WaitForCompletion();
         yield return null;
-        GameStateController.Instance.PushGameState( FreeRoamState.Instance );
+
+        _playerPlatform.SetActive( false );
     }
 
     private IEnumerator LoadGameMode( SceneDetails scene )
     {
         yield return null;
-        yield return _fade.DOFade( 255, 0.5f );
+        yield return _fade.DOFade( 255, 2f ).WaitForCompletion();
 
         scene.LoadSceneAdditively();
         yield return null;
 
         gameObject.SetActive( false );
-        yield return _fade.DOFade( 0, 1f );
+
+        yield return _fade.DOFade( 0, 2f ).WaitForCompletion();
         yield return null;
-        // GameStateController.Instance.PushGameState( StadiumModeState.Instance );
+
+        _playerPlatform.SetActive( false );
     }
 
     private IEnumerator SetInitialButton()

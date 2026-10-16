@@ -25,7 +25,7 @@ public class DialogueUI : MonoBehaviour
     {
         _typeText = GetComponent<TypeText>();
         _responseHandler = GetComponent<ResponseHandler>();
-        _playerInput = PlayerReferences.Instance.PlayerMovement.PlayerInput;
+        _playerInput = GlobalReferences.Instance.PlayerInput;
     }
     
     public void StartDialogue( DialogueSO dialogueSO )
@@ -213,7 +213,7 @@ public class DialogueUI : MonoBehaviour
     
     public void CloseDialogueBox()
     {
-        if( GameStateController.Instance.CurrentStateEnum == GameStateEnum.DialogueState )
+        if( GameStateController.Instance.CurrentStateEnum == GameStateType.DialogueState )
             GameStateController.Instance.GameStateMachine.Pop();
 
         StopAllCoroutines();

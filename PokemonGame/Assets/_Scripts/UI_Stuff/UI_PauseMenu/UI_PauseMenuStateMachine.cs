@@ -30,7 +30,7 @@ public class UI_PauseMenuStateMachine : State<UI_PauseMenuStateMachine>
         PlayerController.OnPause += HandlePauseMenu;
     }
 
-    public override void ReturnToState(){
+    public override void ResumeState(){
         PlayerController.OnPause += HandlePauseMenu;
     }
 

@@ -27,6 +27,7 @@ public class Pokemon
     [SerializeField] private int _spatkEVs = 0;
     [SerializeField] private int _spdefEVs = 0;
     [SerializeField] private int _speEVs = 0;
+    private int _actualLevel;
     private PokemonType _type1;
     private PokemonType _type2;
 //==============================================================================
@@ -110,6 +111,7 @@ public class Pokemon
     {
         _pokeSO = pokeSO;
         _level = level;
+        _actualLevel = _level;
 
         Init();
     }
@@ -118,6 +120,7 @@ public class Pokemon
     {
         _pokeSO = trainerPokemon.PokeSO;
         _level = trainerPokemon.Level;
+        _actualLevel = _level;
         CurrentWeight = _pokeSO.Weight;
         
         RestoreTypes();
@@ -190,6 +193,7 @@ public class Pokemon
         _pokeSO                 = PokemonDB.GetPokemonBySpecies( ( saveData.Species, saveData.Form ) );
         _nickName               = saveData.NickName;
         _level                  = saveData.Level;
+        _actualLevel            = saveData.Level;
         _currentNature          = saveData.CurrentNature;
         _defaultNature          = saveData.DefaultNature;
         _currentAbilityIndex    = saveData.CurrentAbilityIndex;
@@ -501,17 +505,21 @@ public class Pokemon
         return false;
     }
 
-    public bool CheckForLevelUpBattle(){
+    public bool CheckForLevelUpBattle()
+    {
         return CanLevel();
     }
 
-    public bool CanLevel(){
+    public bool CanLevel()
+    {
         if( _level == PokemonSO.MAXLEVEL )
             return false;
 
-        if( Exp > _pokeSO.GetExpForLevel( _level + 1 ) ){
+        if( Exp > _pokeSO.GetExpForLevel( _level + 1 ) )
+        {
             int previousMaxHP = MaxHP;
             _level++;
+            _actualLevel = _level;
             CalculateStats();
             UpdateHPOnLevelup( previousMaxHP );
             OnDisplayInfoChanged?.Invoke();
@@ -521,20 +529,24 @@ public class Pokemon
             return false;
     }
 
-    public void SetCanEvolveByLevelUp( bool canEvolve ){
+    public void SetCanEvolveByLevelUp( bool canEvolve )
+    {
         CanEvolveByLevelUp = canEvolve;
         OnDisplayInfoChanged?.Invoke();
     }
 
-    public Evolutions CheckForEvolution(){
+    public Evolutions CheckForEvolution()
+    {
         return PokeSO.Evolutions.FirstOrDefault( e => e.EvolutionLevel <= _level && e.EvolutionLevel != 0 );
     }
 
-    public Evolutions CheckForEvolution( ItemSO evoItem ){
+    public Evolutions CheckForEvolution( ItemSO evoItem )
+    {
         return PokeSO.Evolutions.FirstOrDefault( e => e.EvolutionItem == evoItem );
     }
 
-    public void Evolve( Evolutions evo ){
+    public void Evolve( Evolutions evo )
+    {
         if( _nickName == _pokeSO.Species )
             _nickName = evo.Pokemon.Species;
 
@@ -545,7 +557,8 @@ public class Pokemon
         OnDisplayInfoChanged?.Invoke();
     }
 
-    public LearnableMoves GetNextLearnableMove(){
+    public LearnableMoves GetNextLearnableMove()
+    {
         return _pokeSO.LearnableMoves.Where( x => x.LevelLearned == _level ).FirstOrDefault();
     }
 
@@ -629,7 +642,8 @@ public class Pokemon
         return PokeSO.TeachableMoves[move];
     }
 
-    private void CalculateStats(){
+    private void CalculateStats()
+    {
         int iv = 31;
 
         Stats = new()
@@ -1369,6 +1383,7 @@ public class Pokemon
 
     public void OnBattleEnded()
     {
+        RestoreActualLevel();
         ClearAllVolatileStatus();
         CureTransientStatus();
         CureAllBindingStatuses();
@@ -1386,6 +1401,19 @@ public class Pokemon
         ResetStatChanges();
         CalculateStats();
         CurrentHP = MaxHP;
+    }
+
+    public void SetBattleLevelCap( int cap )
+    {
+        _actualLevel = _level;
+        _level = cap;
+        CalculateStats();
+    }
+
+    public void RestoreActualLevel()
+    {
+        _level = _actualLevel;
+        CalculateStats();
     }
 
     public void StatUpdated()

@@ -150,6 +150,9 @@ SpriteRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 0
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -197,27 +200,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16048607544499744a10a49adb98abe4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _parentTransform: {fileID: 7879678094370305246}
-  _idleUpSprites:
-  - {fileID: 1543359966, guid: 264905533f028854689968ae5b3a0da3, type: 3}
-  _idleDownSprites:
-  - {fileID: -436359718, guid: 264905533f028854689968ae5b3a0da3, type: 3}
-  _idleLeftSprites:
-  - {fileID: 395595644, guid: 264905533f028854689968ae5b3a0da3, type: 3}
-  _idleRightSprites:
-  - {fileID: -1004738257, guid: 264905533f028854689968ae5b3a0da3, type: 3}
-  _idleUpLeftSprites:
-  - {fileID: 97900761, guid: 264905533f028854689968ae5b3a0da3, type: 3}
-  _idleUpRightSprites:
-  - {fileID: -2041992529, guid: 264905533f028854689968ae5b3a0da3, type: 3}
-  _idleDownLeftSprites:
-  - {fileID: -1945945442, guid: 264905533f028854689968ae5b3a0da3, type: 3}
-  _idleDownRightSprites:
-  - {fileID: 1623942102, guid: 264905533f028854689968ae5b3a0da3, type: 3}
   _idleState: {fileID: 7073654776769127146}
   _walkingState: {fileID: 3564738154192593176}
   _runningState: {fileID: 4904338609051094104}
   _ledgeHopState: {fileID: 6430440888539132984}
+  _parentTransform: {fileID: 7879678094370305246}
+  _spriteSheets: {fileID: 11400000, guid: 8f63ebf28d036bb40bdf55a892b22c52, type: 2}
 --- !u!1 &2452169651929891914
 GameObject:
   m_ObjectHideFlags: 0
@@ -268,6 +256,9 @@ SpriteRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 0
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -360,22 +351,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c3acb294f676fe48b5d97ed08349a97, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _idleUpSprites:
-  - {fileID: 1543359966, guid: 264905533f028854689968ae5b3a0da3, type: 3}
-  _idleDownSprites:
-  - {fileID: -436359718, guid: 264905533f028854689968ae5b3a0da3, type: 3}
-  _idleLeftSprites:
-  - {fileID: 395595644, guid: 264905533f028854689968ae5b3a0da3, type: 3}
-  _idleRightSprites:
-  - {fileID: -1004738257, guid: 264905533f028854689968ae5b3a0da3, type: 3}
-  _idleUpLeftSprites:
-  - {fileID: 97900761, guid: 264905533f028854689968ae5b3a0da3, type: 3}
-  _idleUpRightSprites:
-  - {fileID: -2041992529, guid: 264905533f028854689968ae5b3a0da3, type: 3}
-  _idleDownLeftSprites:
-  - {fileID: -1945945442, guid: 264905533f028854689968ae5b3a0da3, type: 3}
-  _idleDownRightSprites:
-  - {fileID: 1623942102, guid: 264905533f028854689968ae5b3a0da3, type: 3}
 --- !u!1 &4853709853277191269
 GameObject:
   m_ObjectHideFlags: 0
@@ -524,7 +499,6 @@ CharacterController:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -572,7 +546,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _playerCenter: {fileID: 9092969949149136886}
   _followerPokemon: {fileID: 0}
-  _mainCameraTransform: {fileID: 0}
 --- !u!114 &5710010954320444033
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -588,7 +561,6 @@ MonoBehaviour:
   _interactableDetectionRadius: 2
   _interactableRayLength: 2
   _playerCenter: {fileID: 9092969949149136886}
-  _eventSystem: {fileID: 0}
   _disableMouse: 0
 --- !u!114 &37269934942262741
 MonoBehaviour:
@@ -620,8 +592,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ebecb74abd79357489c784a8f350329a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  TrainerName: Catch
+  _trainerClass: 9
+  _portrait: {fileID: 21300000, guid: 54a8c040590f5db4c88b5dd32e611670, type: 3}
+  _dialogueColor: {fileID: 11400000, guid: bf5ac1436ecaceb4e8b6b91a4b981553, type: 2}
   _activeParty:
-  - _pokeSO: {fileID: 11400000, guid: 8701d9a7f6d9b454299d897e84cbe8b0, type: 2}
+  - _pid: 
+    _gender: 0
+    _pokeSO: {fileID: 11400000, guid: 8701d9a7f6d9b454299d897e84cbe8b0, type: 2}
     _nickName: 
     _level: 9
     _currentNature: 4
@@ -640,10 +618,8 @@ MonoBehaviour:
     _activeMoves: []
     _learnedMoves: []
     _preSelectedMoves: []
-  _trainerClass: 9
-  _portrait: {fileID: 21300000, guid: 54a8c040590f5db4c88b5dd32e611670, type: 3}
-  _dialogueColor: {fileID: 11400000, guid: bf5ac1436ecaceb4e8b6b91a4b981553, type: 2}
-  TrainerName: Catch
+  _rentalTeam: {fileID: 0}
+  _useRentalTeam: 0
 --- !u!114 &5504983208346184905
 MonoBehaviour:
   m_ObjectHideFlags: 0

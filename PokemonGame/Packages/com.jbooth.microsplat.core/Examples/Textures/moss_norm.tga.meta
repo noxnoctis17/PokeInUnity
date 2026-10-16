@@ -126,3 +126,10 @@ TextureImporter:
   userData: 
   assetBundleName: 
   assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 96478
+  packageName: MicroSplat
+  packageVersion: 3.9.49
+  assetPath: Packages/com.jbooth.microsplat.core/Examples/Textures/moss_norm.tga
+  uploadId: 830664

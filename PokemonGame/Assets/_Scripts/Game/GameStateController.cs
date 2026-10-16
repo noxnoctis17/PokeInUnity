@@ -4,14 +4,14 @@ using System;
 using System.Collections.Generic;
 using NoxNoctisDev.StateMachine;
 
-public enum GameStateEnum { FreeRoamState, DialogueState, BattleState, PauseScreenState, TitleScreenState }
+public enum GameStateType { FreeRoamState, DialogueState, BattleState, PauseScreenState, TitleScreenState }
 
 public class GameStateController : MonoBehaviour
 {
 //=========================[INSTANCE & STATE MACHINE]====================================
     public static GameStateController Instance { get; private set; }
     public StateStackMachine<GameStateController> GameStateMachine { get; private set; }
-    public GameStateEnum CurrentStateEnum { get; private set; }
+    public GameStateType CurrentStateEnum { get; private set; }
 
     [SerializeField] private TitleScreenState _titleScreenState;
     [SerializeField] private BattleState _battleState;
@@ -49,33 +49,12 @@ public class GameStateController : MonoBehaviour
     {
         Instance = this;
         WildmonStateDisplayTest = new();
-    }
-
-    private void Awake()
-    {
-        //--Initialize Databases
-        TypeColorsDB.Init();
-        SevereConditionsDB.Init();
-        VolatileConditionsDB.Init();
-        TransientConditionsDB.Init();
-        BindingConditionsDB.Init();
-        WeatherConditionsDB.Init();
-        TerrainDB.Init();
-        PokemonDB.Init();
-        ItemsDB.Init();
-        MoveDB.Init();
-    }
-
-    private void Start()
-    {
-        //--State Machine
         GameStateMachine = new StateStackMachine<GameStateController>( this );
-        StartFreeRoam();
     }
 
     public void StartTitleScreen()
     {
-        
+        GameStateMachine.Push( TitleScreenState.Instance );
     }
 
     public void StartFreeRoam()
@@ -83,12 +62,17 @@ public class GameStateController : MonoBehaviour
         GameStateMachine.Push( FreeRoamState.Instance );
     }
 
+    public void StartPokemonStadium()
+    {
+        // GameStateMachine.Push( StadiumState.Instance );
+    }
+
     public void PushGameState( State<GameStateController> newState )
     {
         GameStateMachine.Push( newState );
     }
 
-    public void ChangeGameStateEnum( GameStateEnum stateEnum )
+    public void ChangeGameStateEnum( GameStateType stateEnum )
     {
         CurrentStateEnum = stateEnum;
     }

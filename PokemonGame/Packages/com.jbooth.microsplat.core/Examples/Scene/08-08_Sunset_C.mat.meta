@@ -7,3 +7,10 @@ NativeFormatImporter:
   userData: 
   assetBundleName: 
   assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 96478
+  packageName: MicroSplat
+  packageVersion: 3.9.49
+  assetPath: Packages/com.jbooth.microsplat.core/Examples/Scene/08-08_Sunset_C.mat
+  uploadId: 830664

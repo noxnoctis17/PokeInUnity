@@ -805,8 +805,8 @@ public class BattleAI : MonoBehaviour
         var doomedOutcome = CheckIfDoomedTurn( actions, exchangePack );
         yield return null;
 
-        if( ignoreDoom )
-            Debug.LogWarning( $"Ignoring doomed turn flag!" );
+        // if( ignoreDoom )
+        //     Debug.LogWarning( $"Ignoring doomed turn flag!" );
 
         if( doomedOutcome.DoomedTurn && !ignoreDoom )
         {

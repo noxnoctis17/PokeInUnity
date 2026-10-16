@@ -26,6 +26,19 @@ public class TypeColorsDB
         return ( color1, color2 );
     }
 
+    public static ( Color Primary, Color Secondary ) GetTypeColors( PokemonType type1, PokemonType type2 )
+    {
+        Color primary = TypeColors[type1].PrimaryColor;
+        Color secondary;
+
+        if( type2 != PokemonType.None )
+            secondary = TypeColors[type2].SecondaryColor;
+        else
+            secondary = TypeColors[type1].SecondaryColor;
+
+        return ( primary, secondary );
+    }
+
     private static void SetDictionary(){
          TypeColors = new()
          {

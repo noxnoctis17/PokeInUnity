@@ -55,7 +55,7 @@ public class Portal : MonoBehaviour
     {
         yield return null;
 
-        var destination = FindObjectsOfType<Portal>().First( x => x != this && x.DestinationID == DestinationID );
+        var destination = FindObjectsByType<Portal>( FindObjectsSortMode.None ).First( x => x != this && x.DestinationID == DestinationID );
         yield return _player.GetComponent<PlayerMovement>().MovePlayerToSceneSpawnPoint( destination.SpawnPoint.transform );
     }
 

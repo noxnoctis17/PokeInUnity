@@ -29,7 +29,7 @@ public class PokemonAnimator_IdleState : State<PokemonAnimator>, IPokemonAnimato
         ChangePerspective();
     }
 
-    public override void ReturnToState()
+    public override void ResumeState()
     {
         // _stateMachine.OnSpritePerspectiveChanged += ChangePerspective;
         // _stateMachine.SpriteAnimator.Start();

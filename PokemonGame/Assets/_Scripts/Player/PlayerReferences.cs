@@ -21,7 +21,6 @@ public class PlayerReferences : MonoBehaviour
    public FollowerPokemon FollowerPokemon => _followerPokemon;
 
 //========================[CAMERA]==============================
-   [SerializeField] private Transform _mainCameraTransform;
    public static Transform MainCameraTransform { get; private set; }
 
 //=======================[ACTIONS]==============================
@@ -29,7 +28,8 @@ public class PlayerReferences : MonoBehaviour
 
 //==============================================================
 
-   private void OnEnable() {
+   private void OnEnable()
+   {
       //--Instance
       _instance = this;
 
@@ -46,7 +46,7 @@ public class PlayerReferences : MonoBehaviour
       //--PlayerFlags         = GetComponent<PlayerFlags>();
 
       //--Current Camera
-      MainCameraTransform = _mainCameraTransform;
+      MainCameraTransform = GlobalReferences.Instance.MainCameraTransform;
       
    }
 

@@ -65,9 +65,10 @@ public class PokeTerrainEditor : EditorWindow
     private SerializedProperty _paintTextureLayer;
     private SerializedProperty _roadMask;
 
-    private void OnEnable(){
+    private void OnEnable()
+    {
         //--Get Grid Object and Set Material badly
-        GridObject = FindObjectOfType<GridObject>().gameObject;
+        GridObject = FindFirstObjectByType<GridObject>().gameObject;
         PreviewMaterial = GridObject.GetComponent<GridObject>().PreviewMaterial;
 
         //--Serialize This and its Properties

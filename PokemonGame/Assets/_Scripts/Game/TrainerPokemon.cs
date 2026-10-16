@@ -21,6 +21,8 @@ public class TrainerPokemon
     [SerializeField] PokeBallType _ball = PokeBallType.PokeBall;
     [SerializeField] private List<MoveSO> _moves;
 
+    private Dictionary<NatureID, Nature> _natures;
+
     public PokemonSO PokeSO => _pokemon;
     public string NickName => _nickName;
     public int Level => _level;
@@ -39,7 +41,7 @@ public class TrainerPokemon
     public TrainerPokemon( PokemonSO pokeSO, string nickName, int level, NatureID nature, AbilityID abilityID, ItemSO heldItem, int hp, int atk, int def, int spatk, int spdef, int spe, PokeBallType ball, List<MoveSO> moves )
     {
         _pokemon        = pokeSO;
-        _nickName       = nickName;
+        _nickName       = string.IsNullOrEmpty( nickName ) ? pokeSO.Species : nickName;
         _level          = level;
         _nature         = nature;
         _ability        = abilityID;
@@ -52,5 +54,38 @@ public class TrainerPokemon
         _speedEVs       = spe;
         _ball           = ball;
         _moves          = moves;
+    }
+
+    public int GetCalculatedStat( Stat stat )
+    {
+        int iv = 31;
+
+        if( stat == Stat.HP )
+            return Mathf.FloorToInt( ( ( 2 * PokeSO.MaxHP + iv + GetStatEVS( stat )  ) * Level / 100f + Level ) + 10 );
+        else
+            return Mathf.FloorToInt( ( ( ( 2 * PokeSO.Attack + iv + GetStatEVS( stat )   ) * Level / 100f ) + 5 ) * NatureDB.GetNatureModifier( stat, _nature ) );
+    }
+
+    private int GetStatEVS( Stat stat )
+    {
+        return stat switch
+        {
+            Stat.HP => CalcEVs( HP_EVs ),
+            Stat.Attack => CalcEVs( Atk_EVs ),
+            Stat.Defense => CalcEVs( Def_EVs ),
+            Stat.SpAttack => CalcEVs( SpAtk_EVs ),
+            Stat.SpDefense => CalcEVs( SpDef_EVs ),
+            Stat.Speed => CalcEVs( Spe_EVs ),
+            _ => 0,
+        };
+    }
+
+    private int CalcEVs( int evs )
+    {
+        float ev = evs;
+        float value = ev / 4;
+        int floor = Mathf.FloorToInt( value );
+
+        return Mathf.Max( 0, floor );
     }
 }

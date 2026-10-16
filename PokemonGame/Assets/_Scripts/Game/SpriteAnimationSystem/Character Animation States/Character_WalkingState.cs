@@ -5,74 +5,70 @@ using UnityEngine;
 
 public class Character_WalkingState : State<CharacterAnimator>
 {
-    private CharacterAnimator _stateMachine;
+    private CharacterAnimator _animator;
+    private SpriteSheet _walkSprites;
     private List<Sprite> _currentAnimSheet;
-    [SerializeField] private List<Sprite> _walkDownSprites;
-    [SerializeField] private List<Sprite> _walkUpSprites;
-    [SerializeField] private List<Sprite> _walkLeftSprites;
-    [SerializeField] private List<Sprite> _walkRightSprites;
-    [SerializeField] private List<Sprite> _walkUpLeftSprites;
-    [SerializeField] private List<Sprite> _walkUpRightSprites;
-    [SerializeField] private List<Sprite> _walkDownLeftSprites;
-    [SerializeField] private List<Sprite> _walkDownRightSprites;
 
-    public override void EnterState( CharacterAnimator sm ){
-        _stateMachine = sm;
-        _stateMachine.IsWalking = true;
-        _stateMachine.SpriteAnimator.Start();
+    public override void EnterState( CharacterAnimator sm )
+    {
+        _currentAnimSheet = new();
+        _animator = sm;
+        _walkSprites = _animator.SpriteSheets.Walk;
+        _animator.IsWalking = true;
+        _animator.SpriteAnimator.Start();
     }
 
     public override void UpdateState(){
         MonitorWalking();
     }
 
-    public override void ReturnToState(){
-        _stateMachine.IsWalking = true;
+    public override void ResumeState(){
+        _animator.IsWalking = true;
     }
 
     public override void PauseState(){
-        _stateMachine.IsWalking = false;
+        _animator.IsWalking = false;
     }
 
     public override void ExitState(){
-        _stateMachine.IsWalking = false;
+        _animator.IsWalking = false;
     }
 
     private void MonitorWalking(){
         //--Vertical--
         //--Up
-        if( _stateMachine.MoveY > 0f && _stateMachine.MoveX == 0f )
-            _currentAnimSheet = _walkUpSprites;
+        if( _animator.MoveY > 0f && _animator.MoveX == 0f )
+            _currentAnimSheet = _walkSprites.Up;
         //--Down
-        else if( _stateMachine.MoveY < 0f && _stateMachine.MoveX == 0f )
-            _currentAnimSheet = _walkDownSprites;
+        else if( _animator.MoveY < 0f && _animator.MoveX == 0f )
+            _currentAnimSheet = _walkSprites.Down;
         
         //--Horizontal--
         //--Left
-        if( _stateMachine.MoveX < 0f && _stateMachine.MoveY == 0f )
-            _currentAnimSheet = _walkLeftSprites;
+        if( _animator.MoveX < 0f && _animator.MoveY == 0f )
+            _currentAnimSheet = _walkSprites.Left;
         //--Right
-        else if ( _stateMachine.MoveX > 0f && _stateMachine.MoveY == 0f )
-            _currentAnimSheet = _walkRightSprites;
+        else if ( _animator.MoveX > 0f && _animator.MoveY == 0f )
+            _currentAnimSheet = _walkSprites.Right;
 
         //--Diagonals--
         //--Up Left
-        if( _stateMachine.MoveY >= 0.05f && _stateMachine.MoveX <= -0.05f )
-            _currentAnimSheet = _walkUpLeftSprites;
+        if( _animator.MoveY >= 0.05f && _animator.MoveX <= -0.05f )
+            _currentAnimSheet = _walkSprites.UpLeft;
         //--Up Right
-        else if( _stateMachine.MoveY >= 0.05f && _stateMachine.MoveX >= 0.05f )
-            _currentAnimSheet = _walkUpRightSprites;
+        else if( _animator.MoveY >= 0.05f && _animator.MoveX >= 0.05f )
+            _currentAnimSheet = _walkSprites.UpRight;
         //--Down Left
-        else if( _stateMachine.MoveY <= -0.05f && _stateMachine.MoveX <= -0.05f )
-            _currentAnimSheet = _walkDownLeftSprites;
+        else if( _animator.MoveY <= -0.05f && _animator.MoveX <= -0.05f )
+            _currentAnimSheet = _walkSprites.DownLeft;
         //--Down Right
-        else if( _stateMachine.MoveY <= -0.05f && _stateMachine.MoveX >= 0.05f )
-            _currentAnimSheet = _walkDownRightSprites;
+        else if( _animator.MoveY <= -0.05f && _animator.MoveX >= 0.05f )
+            _currentAnimSheet = _walkSprites.DownRight;
         //--We're Idle!
-        else if( _stateMachine.MoveY == 0 && _stateMachine.MoveX == 0 ){
-            _stateMachine.StateMachine.Pop();
+        else if( _animator.MoveY == 0 && _animator.MoveX == 0 ){
+            _animator.StateMachine.Pop();
         }
 
-        _stateMachine.SetSpriteSheet( _currentAnimSheet );
+        _animator.SetSpriteSheet( _currentAnimSheet );
     }
 }

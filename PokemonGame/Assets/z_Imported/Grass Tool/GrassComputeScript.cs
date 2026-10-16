@@ -399,7 +399,8 @@ public class GrassComputeScript : MonoBehaviour
         {
             m_InstantiatedComputeShader.SetFloat("_MinFadeDist", currentPresets.minFadeDistance);
             m_InstantiatedComputeShader.SetFloat("_MaxFadeDist", currentPresets.maxDrawDistance);
-            interactors = (ShaderInteractor[])FindObjectsOfType(typeof(ShaderInteractor));
+            interactors = (ShaderInteractor[])FindObjectsByType<ShaderInteractor>( FindObjectsSortMode.None );
+            // interactors = (ShaderInteractor[])FindObjectsOfType(typeof(ShaderInteractor));
         }
         else
         {

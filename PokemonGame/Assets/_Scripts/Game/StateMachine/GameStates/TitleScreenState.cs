@@ -8,10 +8,12 @@ public class TitleScreenState : State<GameStateController>
 {
     private GameStateController gameStateController;
     public static TitleScreenState Instance;
+    private UI_TitleScreen _titleScreen;
 
     private void OnEnable()
     {
         Instance = this;
+        _titleScreen = FindFirstObjectByType<UI_TitleScreen>( FindObjectsInactive.Include );
     }
 
     public override void EnterState( GameStateController owner )
@@ -25,14 +27,16 @@ public class TitleScreenState : State<GameStateController>
         //--Disable Player
         PlayerReferences.Instance.gameObject.SetActive( false );
 
-        //--Set Enum for quick ref
-        gameStateController.ChangeGameStateEnum( GameStateEnum.TitleScreenState );
+        //--Set Gamestate Enum
+        gameStateController.ChangeGameStateEnum( GameStateType.TitleScreenState );
+        _titleScreen.gameObject.SetActive( true );
+
         Debug.Log( "Entered Title Screen" );
     }
 
-    public override void ReturnToState()
+    public override void ResumeState()
     {
-        gameStateController.ChangeGameStateEnum( GameStateEnum.TitleScreenState );
+        gameStateController.ChangeGameStateEnum( GameStateType.TitleScreenState );
         Debug.Log( "Returned to Title Screen" );
     }
 
