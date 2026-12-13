@@ -9,11 +9,8 @@ public class PokeBallIconAtlas : MonoBehaviour
     [SerializeField] private Sprite _ultraBall;
     public static Dictionary<PokeBallType, Sprite> PokeBallIcons;
 
-    private void OnEnable(){
-        InitializeDictionary();
-    }
-
-    private void InitializeDictionary(){
+    public void Initialize()
+    {
         PokeBallIcons = new()
         {
             { PokeBallType.PokeBall,    _pokeBall },

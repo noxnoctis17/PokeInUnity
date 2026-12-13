@@ -16,8 +16,13 @@ MonoBehaviour:
   _itemName: Max Revive
   _itemDescription: A medicine that can be used to revive a Pokemon that has fainted.
     It also fully restores the Pokemon's max HP.
-  _icon: {fileID: -77247049, guid: 21300b8f653f84040b7bd287d401a64f, type: 3}
-  _status: 7
+  _icon: {fileID: 21300000, guid: f904ec775a1c544488f04275695006e7, type: 3}
+  _hasBattleEffect: 0
+  _battleEffectID: 0
+  _flingPower: 0
+  _canNotSteal: 0
+  _severeStatus: 0
+  _volatileStatus: 0
   _recoverText: was revived and regained all of its HP!
   _restoreAllStatus: 0
   _revive: 0

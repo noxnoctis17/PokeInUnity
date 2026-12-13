@@ -4846,7 +4846,7 @@ public class BattleAI_CandidateSelectors
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    public SwitchCandidateResult GetSwitch_Revenge( List<IBattleAIUnit> opponents, bool requestForcedSwitch = false, List<IBattleAIUnit> bench = null )
+    public SwitchCandidateResult GetSwitch_Revenge( List<IBattleAIUnit> opponents, bool requestForcedSwitch = false, List<IBattleAIUnit> bench = null, bool noRecursion = false )
     {
         int bestScore = int.MinValue;
         Pokemon bestSwitch = null;
@@ -4876,17 +4876,17 @@ public class BattleAI_CandidateSelectors
         bench ??= allyTeam.Where( p => !allyActiveUnits.Any( u => u.Pokemon == p.Pokemon ) && p.Pokemon.CurrentHP > 0 ).ToList();
         int remaining = allyTeam.Where( p => p.Pokemon.CurrentHP > 0 ).ToList().Count;
 
-        if( requestForcedSwitch )
-        {
-            CustomLogSession activeDebug = new();
-            foreach( var mon in allyActiveUnits)
-                activeDebug.Add( $"Active: {mon.Name}" );
+        // if( requestForcedSwitch )
+        // {
+        //     CustomLogSession activeDebug = new();
+        //     foreach( var mon in allyActiveUnits)
+        //         activeDebug.Add( $"Active: {mon.Name}" );
 
-            foreach( var mon in bench )
-                activeDebug.Add( $"Bench: {mon.Name}" );
+        //     foreach( var mon in bench )
+        //         activeDebug.Add( $"Bench: {mon.Name}" );
 
-            Debug.LogWarning( activeDebug.ToString() );
-        }
+        //     Debug.LogWarning( activeDebug.ToString() );
+        // }
 
         // if( bench.Count > 5 )
             // Debug.LogError( $"how this mf have more than 5 pokemon on his bench?" );
@@ -5059,105 +5059,104 @@ public class BattleAI_CandidateSelectors
             score += Mathf.FloorToInt( offensePTKOR.Score * 0.5f );
 
             //--Predict if the opponent is likely to switch at the start of the immediate revenge round. Bonus if we force a switch.
-            float opponentSwitchProb = _ai.UnitSim.PredictSwitchProbability( top.Opponent.Pokemon, top.AttackerPTKO, top.OpponentPTKO, movesFirst, top.Attacker.BeginningHPR, top.Opponent.BeginningHPR, top.Opponent.Expendability );
-            score += Mathf.FloorToInt( 45f * opponentSwitchProb );
+            // float opponentSwitchProb = _ai.UnitSim.PredictSwitchProbability( top.Opponent.Pokemon, top.AttackerPTKO, top.OpponentPTKO, movesFirst, top.Attacker.BeginningHPR, top.Opponent.BeginningHPR, top.Opponent.Expendability );
+            // score += Mathf.FloorToInt( 45f * opponentSwitchProb );
 
             //--Predict if this candidate is likely to switch at the start of the immediate revenge round. if so, penalize. revenge candidates should attack or create offense/pressure with status, not make a defensive switch as their first immediate action.
-            float candidateImmediateSwitchProbability = _ai.UnitSim.PredictSwitchProbability( top.Attacker.Pokemon, top.OpponentPTKO, top.AttackerPTKO, movesFirst, top.Opponent.BeginningHPR, top.Attacker.BeginningHPR, top.Attacker.Expendability );
-            score -= Mathf.FloorToInt( 75f * candidateImmediateSwitchProbability );
+            // float candidateImmediateSwitchProbability = _ai.UnitSim.PredictSwitchProbability( top.Attacker.Pokemon, top.OpponentPTKO, top.AttackerPTKO, movesFirst, top.Opponent.BeginningHPR, top.Attacker.BeginningHPR, top.Attacker.Expendability );
+            // score -= Mathf.FloorToInt( 75f * candidateImmediateSwitchProbability );
 
-            bool opponentSwitches = UnityEngine.Random.value <= opponentSwitchProb;
+            // bool opponentSwitches = UnityEngine.Random.value <= opponentSwitchProb;
 
             //--Look ahead at the round after the immediate revenge round. Do we succeed at revenging? Do we create pressure? Do we fail? Are we forced to switch immediately?
-            if( top.Attacker_EndOfTurnHP > 0 )
+            if( top.Attacker_EndOfTurnHP > 0 && !noRecursion )
             {
-                    var ourActivePokemon = _ai.BattleSystem.GetAllyUnits( _ai.CurrentUnitDeciding );
-                    var ourActiveAdapters = _ai.CreateBattleAIUnits_FromBattleUnits( ourActivePokemon );
+                    // var ourActivePokemon = _ai.BattleSystem.GetAllyUnits( _ai.CurrentUnitDeciding ); //--this is wrong???
+                    // var ourActiveAdapters = _ai.CreateBattleAIUnits_FromBattleUnits( ourActivePokemon );
+
+                    var followUp = _battleSim.BuildLookAheadTOP( top, noRevengeSwitchRecursion: true );
                     
-                    var offensiveSwitch = GetSwitch_Offensive( top.Opponent, default ).Pokemon;
-                    var defensiveSwitch = GetSwitch_Defensive( top.Opponent, default ).Top.Attacker;
+                    // var offensiveSwitch = GetSwitch_Offensive( top.Opponent, default ).Pokemon;
+                    // var defensiveSwitch = GetSwitch_Defensive( top.Opponent, default ).Top.Attacker;
 
-                    SimulatedUnit nextOpponent;
-                    MoveThreatResult nextOpponentMTR;
+                    // SimulatedUnit nextOpponent;
+                    // MoveThreatResult nextOpponentMTR;
 
-                    if( top.Opponent_EndOfTurnHP <= 0f && offensiveSwitch != null )
-                    {
-                        BattleAI_PokemonAdapter opponentOffensiveSwitchAdapter = _ai.GetPokemonAs_Adapter( offensiveSwitch );
-                        nextOpponentMTR = _ai.CandidateSelect.GetMove_BestAttack( opponentOffensiveSwitchAdapter, top.Attacker, default );
-                        nextOpponent = _ai.UnitSim.BuildSimUnit( opponentOffensiveSwitchAdapter, opponentOffensiveSwitchAdapter.BeginningHPR, nextOpponentMTR, fieldSim );
-                    }
-                    else if( opponentSwitches && defensiveSwitch != null )
-                    {
-                        SimulatedUnit opponentDefensiveSwitchAdapter = defensiveSwitch;
-                        nextOpponentMTR = _ai.CandidateSelect.GetMove_BestAttack( opponentDefensiveSwitchAdapter, top.Attacker, default );
-                        nextOpponent = _ai.UnitSim.BuildSimUnit( opponentDefensiveSwitchAdapter, opponentDefensiveSwitchAdapter.EndHPR, nextOpponentMTR, fieldSim );
-                    }
-                    else
-                    {
-                        nextOpponentMTR = _ai.CandidateSelect.GetMove_BestAttack( top.Opponent, top.Attacker, default );
-                        nextOpponent = _ai.UnitSim.BuildSimUnit( top.Opponent, top.Opponent_EndOfTurnHP, nextOpponentMTR, fieldSim );
-                    }
+                    // if( top.Opponent_EndOfTurnHP <= 0f && offensiveSwitch != null )
+                    // {
+                    //     BattleAI_PokemonAdapter opponentOffensiveSwitchAdapter = _ai.GetPokemonAs_Adapter( offensiveSwitch );
+                    //     nextOpponentMTR = _ai.CandidateSelect.GetMove_BestAttack( opponentOffensiveSwitchAdapter, top.Attacker, default );
+                    //     nextOpponent = _ai.UnitSim.BuildSimUnit( opponentOffensiveSwitchAdapter, opponentOffensiveSwitchAdapter.BeginningHPR, nextOpponentMTR, fieldSim );
+                    // }
+                    // else if( opponentSwitches && defensiveSwitch != null )
+                    // {
+                    //     SimulatedUnit opponentDefensiveSwitchAdapter = defensiveSwitch;
+                    //     nextOpponentMTR = _ai.CandidateSelect.GetMove_BestAttack( opponentDefensiveSwitchAdapter, top.Attacker, default );
+                    //     nextOpponent = _ai.UnitSim.BuildSimUnit( opponentDefensiveSwitchAdapter, opponentDefensiveSwitchAdapter.EndHPR, nextOpponentMTR, fieldSim );
+                    // }
+                    // else
+                    // {
+                    //     nextOpponentMTR = _ai.CandidateSelect.GetMove_BestAttack( top.Opponent, top.Attacker, default );
+                    //     nextOpponent = _ai.UnitSim.BuildSimUnit( top.Opponent, top.Opponent_EndOfTurnHP, nextOpponentMTR, fieldSim );
+                    // }
 
-                    if( nextOpponent != null )
-                    {
-                        var candidateMTR_FollowUp                   = _ai.CandidateSelect.GetMove_BestAttack( top.Attacker, nextOpponent, default );
+                    // if( nextOpponent != null )
+                    // {
+                    //     var candidateMTR_FollowUp                   = _ai.CandidateSelect.GetMove_BestAttack( top.Attacker, nextOpponent, default );
 
-                        //--Follow up EDRs
-                        var candidateEDR_FollowUp                   = _proj.Get_EstimatedDamageResult( top.Attacker, nextOpponent, candidateMTR_FollowUp );
-                        var nextOpponentEDR_FollowUp                = _proj.Get_EstimatedDamageResult( nextOpponent, top.Attacker, nextOpponentMTR );
+                    //     //--Follow up EDRs
+                    //     var candidateEDR_FollowUp                   = _proj.Get_EstimatedDamageResult( top.Attacker, nextOpponent, candidateMTR_FollowUp );
+                    //     var nextOpponentEDR_FollowUp                = _proj.Get_EstimatedDamageResult( nextOpponent, top.Attacker, nextOpponentMTR );
 
-                        //--Copy a fresh attacker unit for look ahead with appropriate hp ratios
-                        var top2Attacker = _unitSim.CopySimUnit( top.Attacker, fieldSim );
-                        top2Attacker.BeginningHPR = top.Attacker.EndHPR;
-                        top2Attacker.EndHPR = top.Attacker.EndHPR;
+                    //     //--Copy a fresh attacker unit for look ahead with appropriate hp ratios
+                    //     var top2Attacker = _unitSim.CopySimUnit( top.Attacker, fieldSim );
+                    //     top2Attacker.BeginningHPR = top.Attacker.EndHPR;
+                    //     top2Attacker.EndHPR = top.Attacker.EndHPR;
 
-                        //--Follow up PTKORs
-                        var candidatePTKOR_FollowUp                 = _proj.Get_PotentialToKOResult( candidateEDR_FollowUp, candidateMTR_FollowUp, top2Attacker );
-                        var nextOpponentPTKOR_FollowUp              = _proj.Get_PotentialToKOResult( nextOpponentEDR_FollowUp, nextOpponentMTR, nextOpponent );
+                    //     //--Follow up PTKORs
+                    //     var candidatePTKOR_FollowUp                 = _proj.Get_PotentialToKOResult( candidateEDR_FollowUp, candidateMTR_FollowUp, top2Attacker );
+                    //     var nextOpponentPTKOR_FollowUp              = _proj.Get_PotentialToKOResult( nextOpponentEDR_FollowUp, nextOpponentMTR, nextOpponent );
 
-                        var candidateSim_FollowUp                   = _ai.UnitSim.BuildSimUnit( top.Attacker, top.Attacker_EndOfTurnHP, candidateMTR_FollowUp, fieldSim );
-                        var threatSim_FollowUp                      = _ai.UnitSim.BuildSimUnit( nextOpponent, nextOpponent.BeginningHPR, nextOpponent.MTR, fieldSim );
+                    //     var candidateSim_FollowUp                   = _ai.UnitSim.BuildSimUnit( top.Attacker, top.Attacker_EndOfTurnHP, candidateMTR_FollowUp, fieldSim );
+                    //     var threatSim_FollowUp                      = _ai.UnitSim.BuildSimUnit( nextOpponent, nextOpponent.BeginningHPR, nextOpponent.MTR, fieldSim );
 
-                        // var ally_followUp = _ai.GetActiveAllyAs_Adapter( candidateSim_FollowUp.Pokemon );
-                        // var targetAlly_followUp = _ai.GetActiveAllyAs_Adapter( threatSim_FollowUp.Pokemon );
+                    //     // var ally_followUp = _ai.GetActiveAllyAs_Adapter( candidateSim_FollowUp.Pokemon );
+                    //     // var targetAlly_followUp = _ai.GetActiveAllyAs_Adapter( threatSim_FollowUp.Pokemon );
 
-                        SimulatedUnit allySimUnit_FollowUp = null;
-                        SimulatedUnit targetAllySimUnit_FollowUp = null;
+                    //     SimulatedUnit allySimUnit_FollowUp = null;
+                    //     SimulatedUnit targetAllySimUnit_FollowUp = null;
 
-                        MoveThreatResult allyMTR_FollowUp = null;
-                        MoveThreatResult targetAllyMTR_FollowUp = null;
+                    //     MoveThreatResult allyMTR_FollowUp = null;
+                    //     MoveThreatResult targetAllyMTR_FollowUp = null;
 
-                        // if( ally_followUp != null )
-                        // {
-                        //     allyMTR_FollowUp = GetMove_BestAttack( ally, threatSim, false, "Ally best attack on current target" );
-                        //     allySimUnit_FollowUp = _ai.UnitSim.BuildSimUnit( ally, ally.BeginningHPR, allyMTR, fieldSim );
-                        // }
+                    //     // if( ally_followUp != null )
+                    //     // {
+                    //     //     allyMTR_FollowUp = GetMove_BestAttack( ally, threatSim, false, "Ally best attack on current target" );
+                    //     //     allySimUnit_FollowUp = _ai.UnitSim.BuildSimUnit( ally, ally.BeginningHPR, allyMTR, fieldSim );
+                    //     // }
 
-                        // if( targetAlly_followUp != null )
-                        // {
-                        //     targetAllyMTR_FollowUp = GetMove_BestAttack( targetAlly, candidateSim, false, "Target's Ally best attack on current target" );
-                        //     targetAllySimUnit_FollowUp = _ai.UnitSim.BuildSimUnit( targetAlly, targetAlly.BeginningHPR, targetAllyMTR, fieldSim );
-                        // }
+                    //     // if( targetAlly_followUp != null )
+                    //     // {
+                    //     //     targetAllyMTR_FollowUp = GetMove_BestAttack( targetAlly, candidateSim, false, "Target's Ally best attack on current target" );
+                    //     //     targetAllySimUnit_FollowUp = _ai.UnitSim.BuildSimUnit( targetAlly, targetAlly.BeginningHPR, targetAllyMTR, fieldSim );
+                    //     // }
 
-                        List<SimulatedUnit> attackerTargets_FollowUp     = _battleSim.GetTOPTargets( candidateSim_FollowUp, threatSim_FollowUp, allySimUnit_FollowUp, targetAllySimUnit_FollowUp, candidateMTR_FollowUp );
-                        List<SimulatedUnit> opponentTargets_FollowUp     = _battleSim.GetTOPTargets( candidateSim_FollowUp, threatSim_FollowUp, allySimUnit_FollowUp, targetAllySimUnit_FollowUp, nextOpponentMTR );
-                        List<SimulatedUnit> allyTargets_FollowUp         = allySimUnit_FollowUp != null ? _battleSim.GetTOPTargets( candidateSim_FollowUp, threatSim_FollowUp, allySimUnit_FollowUp, targetAllySimUnit_FollowUp, allyMTR_FollowUp ) : new();
-                        List<SimulatedUnit> opponentAllyTargets_FollowUp = targetAllySimUnit_FollowUp != null ? _battleSim.GetTOPTargets( candidateSim_FollowUp, threatSim_FollowUp, allySimUnit_FollowUp, targetAllySimUnit_FollowUp, targetAllyMTR_FollowUp ) : new();
+                    //     List<SimulatedUnit> attackerTargets_FollowUp     = _battleSim.GetTOPTargets( candidateSim_FollowUp, threatSim_FollowUp, allySimUnit_FollowUp, targetAllySimUnit_FollowUp, candidateMTR_FollowUp );
+                    //     List<SimulatedUnit> opponentTargets_FollowUp     = _battleSim.GetTOPTargets( candidateSim_FollowUp, threatSim_FollowUp, allySimUnit_FollowUp, targetAllySimUnit_FollowUp, nextOpponentMTR );
+                    //     List<SimulatedUnit> allyTargets_FollowUp         = allySimUnit_FollowUp != null ? _battleSim.GetTOPTargets( candidateSim_FollowUp, threatSim_FollowUp, allySimUnit_FollowUp, targetAllySimUnit_FollowUp, allyMTR_FollowUp ) : new();
+                    //     List<SimulatedUnit> opponentAllyTargets_FollowUp = targetAllySimUnit_FollowUp != null ? _battleSim.GetTOPTargets( candidateSim_FollowUp, threatSim_FollowUp, allySimUnit_FollowUp, targetAllySimUnit_FollowUp, targetAllyMTR_FollowUp ) : new();
 
-                        SimulationPackage candidatePack_FollowUp    = _battleSim.BuildSimPackage( candidateSim_FollowUp, candidateSim_FollowUp, attackerTargets_FollowUp, SimModuleType.Attack );
-                        SimulationPackage threatPack_FollowUp       = _battleSim.BuildSimPackage( threatSim_FollowUp, null, opponentTargets_FollowUp, SimModuleType.Attack );
+                    //     SimulationPackage candidatePack_FollowUp    = _battleSim.BuildSimPackage( candidateSim_FollowUp, candidateSim_FollowUp, attackerTargets_FollowUp, SimModuleType.Attack );
+                    //     SimulationPackage threatPack_FollowUp       = _battleSim.BuildSimPackage( threatSim_FollowUp, null, opponentTargets_FollowUp, SimModuleType.Attack );
 
-                        SimulationPackage attackerAllyPack_FollowUp  = /*allySimUnit_FollowUp != null ? _battleSim.BuildSimPackage( allySimUnit_FollowUp, null, allyTargets_FollowUp, SimModuleType.Attack ) : */default;
-                        SimulationPackage targetAllyPack_FollowUp    = /*targetAllySimUnit_FollowUp != null ? _battleSim.BuildSimPackage( targetAllySimUnit_FollowUp, null, opponentAllyTargets_FollowUp, SimModuleType.Attack ) : */default;
+                    //     SimulationPackage attackerAllyPack_FollowUp  = /*allySimUnit_FollowUp != null ? _battleSim.BuildSimPackage( allySimUnit_FollowUp, null, allyTargets_FollowUp, SimModuleType.Attack ) : */default;
+                    //     SimulationPackage targetAllyPack_FollowUp    = /*targetAllySimUnit_FollowUp != null ? _battleSim.BuildSimPackage( targetAllySimUnit_FollowUp, null, opponentAllyTargets_FollowUp, SimModuleType.Attack ) : */default;
 
-                        var roundPack_FollowUp = _battleSim.BuildRoundPackage( candidatePack, attackerAllyPack_FollowUp, threatPack, targetAllyPack_FollowUp );
-                        var bse_FollowUp = _battleSim.BuildBattleSimEvent( roundPack, fieldSim );
-                        var followUp = _battleSim.RunSimulation( bse );
+                    //     var roundPack_FollowUp = _battleSim.BuildRoundPackage( candidatePack, attackerAllyPack_FollowUp, threatPack, targetAllyPack_FollowUp );
+                    //     var bse_FollowUp = _battleSim.BuildBattleSimEvent( roundPack, fieldSim );
+                    //     var followUp = _battleSim.RunSimulation( bse );
 
-                        float candidateForcesSwitch_FollowUp = _ai.UnitSim.PredictSwitchProbability( followUp.Opponent.Pokemon, followUp.AttackerPTKO, followUp.OpponentPTKO, followUp.AttackerMovedFirst, followUp.Attacker.BeginningHPR, followUp.Opponent.BeginningHPR, followUp.Opponent.Expendability );
-                        float opponentForcesSwitch_FollowUp = _ai.UnitSim.PredictSwitchProbability( followUp.Attacker.Pokemon, followUp.OpponentPTKO, followUp.AttackerPTKO, followUp.AttackerMovedFirst, followUp.Opponent.BeginningHPR, followUp.Attacker.BeginningHPR, followUp.Attacker.Expendability );
-
-                        bool unstableNextTurn = followUp.Attacker_DiesBeforeActing || followUp.Attacker_EndOfTurnHP <= 0f;
+                        bool unstableNextTurn = followUp.Attacker.EndHPR <= 0f;
                         bool canUseUtility = hasUtility && !unstableNextTurn;
                         bool lowPressure = followUp.AttackerPTKO <= PotentialToKO.Safe && !canUseUtility;
 
@@ -5181,9 +5180,8 @@ public class BattleAI_CandidateSelectors
                         if( badDeath )
                             score -= 30;
 
-                        score += Mathf.FloorToInt( 40f * candidateForcesSwitch_FollowUp );
-                        score -= Mathf.FloorToInt( 80f * opponentForcesSwitch_FollowUp );
-                    }
+                            //--move all of this shit out and use BuildLookAheadTOP()!
+                    // }
             }
 
             // log.Add( $"[AI Scoring][Revenge Switch Candidate] {candidate.Name}'s Final Score: {score}" );

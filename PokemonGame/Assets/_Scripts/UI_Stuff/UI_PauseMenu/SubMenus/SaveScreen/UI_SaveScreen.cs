@@ -12,7 +12,8 @@ public class UI_SaveScreen : State<UI_PauseMenuStateMachine>
     [SerializeField] private TextMeshProUGUI _playtimeText;
     public Action OnSaveMade;
 
-    public override void EnterState( UI_PauseMenuStateMachine owner ){
+    public override void EnterState( UI_PauseMenuStateMachine owner )
+    {
         _pauseMenuStateMachine = owner;
         var lastsaveTime = PlaytimeTracker.Instance.LastSavePlaytime;
         OnSaveMade += UpdateSaveInfo;

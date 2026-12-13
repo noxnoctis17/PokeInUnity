@@ -8,5 +8,5 @@ using UnityEngine.UI;
 public interface IPokemonEditor_Button : ISelectHandler, ISubmitHandler, IDeselectHandler, ICancelHandler
 {
     public Button ThisButton { get; set; }
-    public void Setup( PartyScreen_PokemonEditor editor, Pokemon pokemon );
+    public void Setup( UI_PokemonScreen_PokemonEditor editor, Pokemon pokemon );
 }

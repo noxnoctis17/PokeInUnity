@@ -138,9 +138,27 @@ public class PokemonSO : ScriptableObject
     [SerializeField] private List<bool> _tmValues;
     public List<LearnableMoves> LearnableMoves => _learnableMoves;
     public Dictionary<MoveSO, bool> TeachableMoves { get; private set; }
+    public bool TeachablesInitialized { get; private set; }
 
     public static int MAXLEVEL { get; set; } = 100;
     public static int MAX_ACTIVE_MOVES { get; set; } = 4;
+
+    public void BuildTMDB()
+    {
+        if( TeachablesInitialized )
+            return;
+            
+        TeachableMoves = new();
+
+        for( int i = 0; i < _tmKeys.Count; i++ )
+        {
+            TeachableMoves[_tmKeys[i]] = _tmValues[i];
+        }
+
+        #if !UNITY_EDITOR
+        TeachablesInitialized = true;
+        #endif
+    }
 
     public bool CanLearn( MoveSO move )
     {
@@ -161,20 +179,19 @@ public class PokemonSO : ScriptableObject
         return false;
     }
 
-    public int GetExpForLevel( int level ){
-
+    public int GetExpForLevel( int level )
+    {
         //--Fast
-        if( _growthRate == GrowthRate.Fast ){
+        if( _growthRate == GrowthRate.Fast )
             return Mathf.FloorToInt( 4 * Mathf.Pow( level, 3 ) / 5 );
-        }
 
         //--Medium Fast
-        else if( _growthRate == GrowthRate.MediumFast ){
+        else if( _growthRate == GrowthRate.MediumFast )
             return Mathf.FloorToInt( Mathf.Pow( level, 3 ) );
-        }
 
         //--Medium Slow
-        else if( _growthRate == GrowthRate.MediumSlow ){
+        else if( _growthRate == GrowthRate.MediumSlow )
+        {
             if( level == 1 )
                 return 0;
             else
@@ -182,24 +199,23 @@ public class PokemonSO : ScriptableObject
         }
 
         //--Slow
-        else if( _growthRate == GrowthRate.Slow ){
+        else if( _growthRate == GrowthRate.Slow )
             return Mathf.FloorToInt( 5 * Mathf.Pow( level, 3 ) / 4 );
-        }
 
         //--Fluctuating
-        else if( _growthRate == GrowthRate.Fluctuating ){
+        else if( _growthRate == GrowthRate.Fluctuating )
             return GetFluctuating( level );
-        }
 
         //--Erratic
-        else if ( _growthRate == GrowthRate.Erratic ){
-            if ( level < 50 )
+        else if( _growthRate == GrowthRate.Erratic )
+        {
+            if( level < 50 )
                 return Mathf.FloorToInt( Mathf.Pow( level, 3f ) * ( 100f - level )  / 50f );
                 
-            else if (level >= 50 && level < 68)
+            else if( level < 68 )
                 return Mathf.FloorToInt( Mathf.Pow( level, 3f ) * ( 150f - level )  / 100f );
                 
-            else if (level >= 68 && level < 98)
+            else if( level < 98 )
                 return Mathf.FloorToInt( Mathf.Pow( level, 3f ) * ( ( 1911f - ( 10f * level ) ) / 3f )  / 500f );
                 
             else
@@ -474,16 +490,6 @@ public class PokemonSO : ScriptableObject
     }
 
     //--Teachable Moves
-    public void BuildTMDB()
-    {
-        TeachableMoves = new();
-
-        for( int i = 0; i < _tmKeys.Count; i++ )
-        {
-            TeachableMoves[_tmKeys[i]] = _tmValues[i];
-        }
-    }
-
     public void SyncTMs( List<MoveSO> tmList, bool allowRemoval = false )
     {
         //--Add new TMs
@@ -737,6 +743,7 @@ public enum Stat
     Evasion,
 
     CritRatio,
+    None,
 }
 
 public enum GrowthRate
@@ -817,27 +824,27 @@ public class NatureDB
 {
     public static readonly Dictionary<NatureID, Nature> Natures = new()
     {
-        { NatureID.Neutral, new() },
-        { NatureID.Lonely,      new(){ PositiveStat = Stat.Attack,      NegativeStat = Stat.Defense } },
-        { NatureID.Brave,       new(){ PositiveStat = Stat.Attack,      NegativeStat = Stat.Speed } },
-        { NatureID.Adamant,     new(){ PositiveStat = Stat.Attack,      NegativeStat = Stat.SpAttack } },
-        { NatureID.Naughty,     new(){ PositiveStat = Stat.Attack,      NegativeStat = Stat.SpDefense } },
-        { NatureID.Bold,        new(){ PositiveStat = Stat.Defense,     NegativeStat = Stat.Attack } },
-        { NatureID.Relaxed,     new(){ PositiveStat = Stat.Defense,     NegativeStat = Stat.Speed } },
-        { NatureID.Impish,      new(){ PositiveStat = Stat.Defense,     NegativeStat = Stat.SpAttack } },
-        { NatureID.Lax,         new(){ PositiveStat = Stat.Defense,     NegativeStat = Stat.SpDefense } },
-        { NatureID.Timid,       new(){ PositiveStat = Stat.Speed,       NegativeStat = Stat.Attack } },
-        { NatureID.Hasty,       new(){ PositiveStat = Stat.Speed,       NegativeStat = Stat.Defense } },
-        { NatureID.Jolly,       new(){ PositiveStat = Stat.Speed,       NegativeStat = Stat.SpAttack } },
-        { NatureID.Naive,       new(){ PositiveStat = Stat.Speed,       NegativeStat = Stat.SpDefense } },
-        { NatureID.Modest,      new(){ PositiveStat = Stat.SpAttack,    NegativeStat = Stat.Attack } },
-        { NatureID.Mild,        new(){ PositiveStat = Stat.SpAttack,    NegativeStat = Stat.Defense } },
-        { NatureID.Quiet,       new(){ PositiveStat = Stat.SpAttack,    NegativeStat = Stat.Speed } },
-        { NatureID.Rash,        new(){ PositiveStat = Stat.SpAttack,    NegativeStat = Stat.SpDefense } },
-        { NatureID.Calm,        new(){ PositiveStat = Stat.SpDefense,   NegativeStat = Stat.Attack } },
-        { NatureID.Gentle,      new(){ PositiveStat = Stat.SpDefense,   NegativeStat = Stat.Defense } },
-        { NatureID.Sassy,       new(){ PositiveStat = Stat.SpDefense,   NegativeStat = Stat.Speed } },
-        { NatureID.Careful,     new(){ PositiveStat = Stat.SpDefense,   NegativeStat = Stat.SpAttack } },
+        { NatureID.Neutral,     new(){ PositiveStat = Stat.None, NegativeStat = Stat.None, Description = $"Doesn't raise or lower any stats."} },
+        { NatureID.Lonely,      new(){ PositiveStat = Stat.Attack,      NegativeStat = Stat.Defense,    Description = $"Raises the Pokemon's Attack by 10% (1.1x), but lowers their Defense by 10% (0.9x)." } },
+        { NatureID.Brave,       new(){ PositiveStat = Stat.Attack,      NegativeStat = Stat.Speed,      Description = $"Raises the Pokemon's Attack by 10% (1.1x), but lowers their Speed by 10% (0.9x)." } },
+        { NatureID.Adamant,     new(){ PositiveStat = Stat.Attack,      NegativeStat = Stat.SpAttack,   Description = $"Raises the Pokemon's Attack by 10% (1.1x), but lowers their Special Attack by 10% (0.9x)." } },
+        { NatureID.Naughty,     new(){ PositiveStat = Stat.Attack,      NegativeStat = Stat.SpDefense,  Description = $"Raises the Pokemon's Attack by 10% (1.1x), but lowers their Special Defense by 10% (0.9x)." } },
+        { NatureID.Bold,        new(){ PositiveStat = Stat.Defense,     NegativeStat = Stat.Attack,     Description = $"Raises the Pokemon's Defense by 10% (1.1x), but lowers their Attack by 10% (0.9x)." } },
+        { NatureID.Relaxed,     new(){ PositiveStat = Stat.Defense,     NegativeStat = Stat.Speed,      Description = $"Raises the Pokemon's Defense by 10% (1.1x), but lowers their Speed by 10% (0.9x)." } },
+        { NatureID.Impish,      new(){ PositiveStat = Stat.Defense,     NegativeStat = Stat.SpAttack,   Description = $"Raises the Pokemon's Defense by 10% (1.1x), but lowers their Special Attack by 10% (0.9x)." } },
+        { NatureID.Lax,         new(){ PositiveStat = Stat.Defense,     NegativeStat = Stat.SpDefense,  Description = $"Raises the Pokemon's Defense by 10% (1.1x), but lowers their Special Defense by 10% (0.9x)." } },
+        { NatureID.Timid,       new(){ PositiveStat = Stat.Speed,       NegativeStat = Stat.Attack,     Description = $"Raises the Pokemon's Speed by 10% (1.1x), but lowers their Attack by 10% (0.9x)." } },
+        { NatureID.Hasty,       new(){ PositiveStat = Stat.Speed,       NegativeStat = Stat.Defense,    Description = $"Raises the Pokemon's Speed by 10% (1.1x), but lowers their Defense by 10% (0.9x)." } },
+        { NatureID.Jolly,       new(){ PositiveStat = Stat.Speed,       NegativeStat = Stat.SpAttack,   Description = $"Raises the Pokemon's Speed by 10% (1.1x), but lowers their Special Attack by 10% (0.9x)." } },
+        { NatureID.Naive,       new(){ PositiveStat = Stat.Speed,       NegativeStat = Stat.SpDefense,  Description = $"Raises the Pokemon's Speed by 10% (1.1x), but lowers their Special Defense by 10% (0.9x)." } },
+        { NatureID.Modest,      new(){ PositiveStat = Stat.SpAttack,    NegativeStat = Stat.Attack,     Description = $"Raises the Pokemon's Special Attack by 10% (1.1x), but lowers their Attack by 10% (0.9x)." } },
+        { NatureID.Mild,        new(){ PositiveStat = Stat.SpAttack,    NegativeStat = Stat.Defense,    Description = $"Raises the Pokemon's Special Attack by 10% (1.1x), but lowers their Defense by 10% (0.9x)." } },
+        { NatureID.Quiet,       new(){ PositiveStat = Stat.SpAttack,    NegativeStat = Stat.Speed,      Description = $"Raises the Pokemon's Special Attack by 10% (1.1x), but lowers their Speed by 10% (0.9x)." } },
+        { NatureID.Rash,        new(){ PositiveStat = Stat.SpAttack,    NegativeStat = Stat.SpDefense,  Description = $"Raises the Pokemon's Special Attack by 10% (1.1x), but lowers their Special Defense by 10% (0.9x)." } },
+        { NatureID.Calm,        new(){ PositiveStat = Stat.SpDefense,   NegativeStat = Stat.Attack,     Description = $"Raises the Pokemon's Special Defense by 10% (1.1x), but lowers their Attack by 10% (0.9x)." } },
+        { NatureID.Gentle,      new(){ PositiveStat = Stat.SpDefense,   NegativeStat = Stat.Defense,    Description = $"Raises the Pokemon's Special Defense by 10% (1.1x), but lowers their Defense by 10% (0.9x)." } },
+        { NatureID.Sassy,       new(){ PositiveStat = Stat.SpDefense,   NegativeStat = Stat.Speed,      Description = $"Raises the Pokemon's Special Defense by 10% (1.1x), but lowers their Speed by 10% (0.9x)." } },
+        { NatureID.Careful,     new(){ PositiveStat = Stat.SpDefense,   NegativeStat = Stat.SpAttack,   Description = $"Raises the Pokemon's Special Defense by 10% (1.1x), but lowers their Special Attack by 10% (0.9x)." } },
     };
 
     public static float GetNatureModifier( Stat stat, NatureID id )

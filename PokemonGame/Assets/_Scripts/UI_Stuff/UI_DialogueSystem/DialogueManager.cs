@@ -13,14 +13,16 @@ public class DialogueManager : MonoBehaviour
     public Action<DialogueResponseEvents> OnHasResponseEvents;
     public Action DialogueFinishedCallback;
 
-    private void OnEnable( ){
+    private void OnEnable( )
+    {
         Instance = this;
         OnDialogueEvent             += PlayDialogue;
         OnResponseChosen            += ContinueDialogue;
         OnHasResponseEvents         += AddResponseEvents;
     }
 
-    private void OnDisable( ){
+    private void OnDisable( )
+    {
         OnDialogueEvent             -= PlayDialogue;
         OnResponseChosen            -= ContinueDialogue;
         OnHasResponseEvents         -= AddResponseEvents;
@@ -28,32 +30,32 @@ public class DialogueManager : MonoBehaviour
 
     private void PlayDialogue( DialogueSO dialogueSO )
     {
-        if( GameStateController.Instance.GameStateMachine.StateStack.Peek() != DialogueState.Instance )
-            GameStateController.Instance.GameStateMachine.Push( DialogueState.Instance );
+        if( GameStateController.Instance.GameStateMachine.StateStack.Peek() != GameState_Dialogue.Instance )
+            GameStateController.Instance.GameStateMachine.Push( GameState_Dialogue.Instance );
 
         _dialogueUI.StartDialogue( dialogueSO );
     }
 
     public void PlaySystemMessage( string dialogue, bool skipButton = false )
     {
-        if( GameStateController.Instance.GameStateMachine.StateStack.Peek() != DialogueState.Instance )
-            GameStateController.Instance.GameStateMachine.Push( DialogueState.Instance );
+        if( GameStateController.Instance.GameStateMachine.StateStack.Peek() != GameState_Dialogue.Instance )
+            GameStateController.Instance.GameStateMachine.Push( GameState_Dialogue.Instance );
 
         StartCoroutine( _dialogueUI.StartSystemMessage( dialogue, skipButton ) );
     }
 
     public IEnumerator PlaySystemMessageCoroutine( string dialogue, bool skipButton = false )
     {
-        if( GameStateController.Instance.GameStateMachine.StateStack.Peek() != DialogueState.Instance )
-            GameStateController.Instance.GameStateMachine.Push( DialogueState.Instance );
+        if( GameStateController.Instance.GameStateMachine.StateStack.Peek() != GameState_Dialogue.Instance )
+            GameStateController.Instance.GameStateMachine.Push( GameState_Dialogue.Instance );
         
         yield return _dialogueUI.StartSystemMessage( dialogue, skipButton );
     }
 
     public IEnumerator PlayTrainerDialogueCR( string dialogue, BattleTrainer trainer )
     {
-        if( GameStateController.Instance.GameStateMachine.StateStack.Peek() != DialogueState.Instance )
-            GameStateController.Instance.GameStateMachine.Push( DialogueState.Instance );
+        if( GameStateController.Instance.GameStateMachine.StateStack.Peek() != GameState_Dialogue.Instance )
+            GameStateController.Instance.GameStateMachine.Push( GameState_Dialogue.Instance );
         
         yield return _dialogueUI.StartTrainerDialogue( dialogue, trainer );
     }

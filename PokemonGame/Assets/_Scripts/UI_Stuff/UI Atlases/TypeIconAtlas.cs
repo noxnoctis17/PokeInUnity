@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class TypeIconAtlas : MonoBehaviour
+public class CommonIconAtlas : MonoBehaviour
 {
+    [Header( "Types" )]
     [SerializeField] private Sprite _normal;
     [SerializeField] private Sprite _fire;
     [SerializeField] private Sprite _water;
@@ -22,13 +23,22 @@ public class TypeIconAtlas : MonoBehaviour
     [SerializeField] private Sprite _steel;
     [SerializeField] private Sprite _fairy;
 
+    [Header( "Move Categories" )]
+    [SerializeField] private Sprite _physical;
+    [SerializeField] private Sprite _special;
+    [SerializeField] private Sprite _status;
+
+    [Header( "Gender Icons" )]
+    [SerializeField] private Sprite _male;
+    [SerializeField] private Sprite _female;
+    [SerializeField] private Sprite _none;
+
     public static Dictionary<PokemonType, Sprite> TypeIcons;
+    public static Dictionary<MoveCategory, Sprite> MoveCategoryIcons;
+    public static Dictionary<Gender, Sprite> GenderIcons;
 
-    private void OnEnable(){
-        InitializeDictionary();
-    }
-
-    private void InitializeDictionary(){
+    public void Initialize()
+    {
         TypeIcons = new()
         {
             { PokemonType.None,         null },
@@ -51,6 +61,21 @@ public class TypeIconAtlas : MonoBehaviour
             { PokemonType.Steel,        _steel },
             { PokemonType.Fairy,        _fairy },
 
+        };
+
+        MoveCategoryIcons = new()
+        {
+            { MoveCategory.Other, null },
+            { MoveCategory.Physical, _physical },
+            { MoveCategory.Special, _special },
+            { MoveCategory.Status, _status },
+        };
+
+        GenderIcons = new()
+        {
+            { Gender.Male, _male },
+            { Gender.Female, _female },
+            { Gender.None, _none },
         };
     }
 }

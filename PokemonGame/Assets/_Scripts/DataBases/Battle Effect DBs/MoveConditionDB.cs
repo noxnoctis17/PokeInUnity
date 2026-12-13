@@ -463,7 +463,7 @@ public class MoveConditionDB
                         attacker.Pokemon.GiveHeldItem( item );
                         target.Pokemon.RemoveHeldItem();
 
-                        target.Pokemon.AddStatusEvent( StatusEventType.Text, $"{target.Pokemon.NickName} had its {item.ItemName} stolen!" );
+                        target.Pokemon.AddStatusEvent( StatusEventType.Text, $"{target.Pokemon.NickName} had its {item.Name} stolen!" );
                     }
                 }
             },

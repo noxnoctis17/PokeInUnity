@@ -17,19 +17,18 @@ public class BattleTrainer
     public Sprite Portrait { get; private set; }
     public DialogueColorSO DialogueColor { get; private set; }
     public Dictionary<TrainerClasses, string> TrainerClassDB { get; private set; }
-    public Action OnDefeated;
 
-    public BattleTrainer(
-        ControlType controller,
-        string name,
-        TrainerClasses trainerClass,
-        GameObject trainerCenter,
-        Sprite portrait,
-        DialogueColorSO dialogueColor,
-        List<Pokemon> party,
-        int skillLevel = 0,
-        MusicTheme battleTheme = default,
-        Action onDefeated = null
+    public BattleTrainer //--Just easier to read the constructor overloads like this lol
+        (
+            ControlType controller,
+            string name,
+            TrainerClasses trainerClass,
+            GameObject trainerCenter,
+            Sprite portrait,
+            DialogueColorSO dialogueColor,
+            List<Pokemon> party,
+            int skillLevel = 0,
+            MusicTheme battleTheme = default
         )
     {
         SetClassDB();
@@ -41,7 +40,6 @@ public class BattleTrainer
         Portrait = portrait;
         DialogueColor = dialogueColor;
         BattleTheme = battleTheme;
-        OnDefeated = onDefeated;
         Party = CloneParty( party );            
     }
 
@@ -65,7 +63,7 @@ public class BattleTrainer
 
     public void InitializePartyScreen()
     {
-        BattleSystem.OnBattlePartyUpdated?.Invoke( Party ); //--any weird party display stuff is because of this! this is currently assuming only one party screen needs to be active!
+        GameEvents.RaisePartyUpdated( Party ); //--any weird party display stuff is because of this! this is currently assuming only one party screen needs to be active!
     }
 
     private List<Pokemon> CloneParty( List<Pokemon> party )
@@ -97,7 +95,8 @@ public class BattleTrainer
                 pokemon.SPATK_EVs,
                 pokemon.SPDEF_EVs,
                 pokemon.SPE_EVs,
-                pokemon.CurrentBallType,
+                pokemon.CurrentBall,
+                pokemon.Gender,
                 moves
                 );
                 
@@ -130,7 +129,7 @@ public class BattleTrainer
     public void InitializePartyAtLevelCap( int level )
     {
         for( int i = 0; i < Party.Count; i++ )
-            Party[i].SetBattleLevelCap( level );
+            Party[i].SetBattleLevelCap( level ); //--this full heals for now
     }
 
     public Pokemon GetHealthyPokemon( List<Pokemon> dontInclude = null )
@@ -153,20 +152,22 @@ public class BattleTrainer
         int indexA = Party.IndexOf( a );
         int indexB = Party.IndexOf( b );
 
-        // Debug.Log( $"Swapping. Index A: {indexA}, Index B: {indexB}" );
-
         if( indexA < 0 || indexB < 0 )
             return;
         
-        // Debug.Log( $"Swapping {a.NickName} and {b.NickName}" );
         ( Party[indexA], Party[indexB] ) = ( Party[indexB], Party[indexA] );
-        BattleSystem.OnBattlePartyUpdated?.Invoke( Party );
+        GameEvents.RaisePartyUpdated( Party );
+    }
+
+    public void UpdateCenterPosition( Vector3 pos )
+    {
+        TrainerCenter.transform.position = pos;
     }
 }
 
 public static class BattleTrainerFactory
 {
-    public static BattleTrainer FromWild( List<Pokemon> wildParty )
+    public static BattleTrainer FromWild( List<Pokemon> party )
     {
         return new BattleTrainer
         (
@@ -176,10 +177,9 @@ public static class BattleTrainerFactory
             trainerCenter: null,
             portrait: null,
             dialogueColor: null,
-            party: wildParty,
+            party: party,
             skillLevel: 0,
-            battleTheme: default,
-            onDefeated: null
+            battleTheme: default
         );
     }
 
@@ -190,14 +190,12 @@ public static class BattleTrainerFactory
             controller: ControlType.CPU,
             name: npc.TrainerName,
             trainerClass: npc.TrainerClass,
-            party: npc.BuildTrainerParty(),
             trainerCenter: npc.TrainerCenter,
-            skillLevel: npc.TrainerSkillLevel,
-            battleTheme: npc.TrainerSO.BattleTheme,
             portrait: npc.TrainerSO.Portrait,
             dialogueColor: npc.DialogueColor,
-            onDefeated:
-            npc.SetDefeated
+            party: npc.BuildTrainerParty(),
+            skillLevel: npc.TrainerSkillLevel,
+            battleTheme: npc.TrainerSO.BattleTheme
         );
     }
     
@@ -208,16 +206,15 @@ public static class BattleTrainerFactory
             controller: ControlType.Player,
             name: player.TrainerName,
             trainerClass: player.TrainerClass,
-            party: player.ActiveParty,
             trainerCenter: player.TrainerCenter,
-            skillLevel: 100,
             portrait: player.Portrait,
-            dialogueColor:
-            player.DialogueColor
+            dialogueColor: player.DialogueColor,
+            party: player.ActiveParty,
+            skillLevel: 100
         );
     }
 
-    public static BattleTrainer FromStadiumTeam( StadiumTeam team, ControlType controlType, StadiumTrainer trainer )
+    public static BattleTrainer FromStadiumTeam( StadiumTrainerCard team, ControlType controlType, StadiumTrainer trainer )
     {
         return new BattleTrainer
         (
@@ -225,7 +222,7 @@ public static class BattleTrainerFactory
             name:           team.TrainerName,
             trainerClass:   team.TrainerClass,
             trainerCenter:  trainer.TrainerCenter,
-            portrait:       team.TrainerSprites.Portrait,
+            portrait:       team.TrainerAppearance.Portrait.Idle[0],
             dialogueColor:  team.DialogueColors,
             party:          team.BuildParty(),
             skillLevel:     100,

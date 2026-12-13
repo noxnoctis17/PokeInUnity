@@ -16,8 +16,13 @@ MonoBehaviour:
   _itemName: Full Heal
   _itemDescription: A spray-type medicine that is broadly effective. It can be used
     to cure any status condition a Pokemon may have.
-  _icon: {fileID: 1367059609, guid: 21300b8f653f84040b7bd287d401a64f, type: 3}
-  _status: 0
+  _icon: {fileID: 21300000, guid: 8641ff5cdbc59644483c913fa2e4a0f3, type: 3}
+  _hasBattleEffect: 0
+  _battleEffectID: 0
+  _flingPower: 0
+  _canNotSteal: 0
+  _severeStatus: 0
+  _volatileStatus: 0
   _recoverText: had their status restored!
   _restoreAllStatus: 1
   _revive: 0

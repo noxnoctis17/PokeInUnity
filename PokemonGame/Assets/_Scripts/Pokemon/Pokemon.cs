@@ -3,12 +3,11 @@ using UnityEngine;
 using System;
 using System.Linq;
 using UnityEditor;
-using System.Runtime.InteropServices;
-using UnityEngine.InputSystem;
 
 [Serializable]
 public class Pokemon
 {
+    private PokemonID _id;
     [SerializeField] private string _pid;
     [SerializeField] private Gender _gender;
     [SerializeField] private PokemonSO _pokeSO;
@@ -31,6 +30,7 @@ public class Pokemon
     private PokemonType _type1;
     private PokemonType _type2;
 //==============================================================================
+    public PokemonID ID => _id;
     public string PID => _pid;
     public Gender Gender => _gender;
     public PokemonSO PokeSO => _pokeSO;
@@ -49,8 +49,8 @@ public class Pokemon
     public int CurrentHP { get; set; }
     public float CurrentWeight { get; private set; }
     [SerializeField] private PokeBallType _currentBallType;
-    public PokeBallType CurrentBallType => _currentBallType;
-    public Sprite CurrentBallSprite => PokeBallIconAtlas.PokeBallIcons[CurrentBallType];
+    public PokeBallType CurrentBall => _currentBallType;
+    public Sprite CurrentBallSprite => PokeBallIconAtlas.PokeBallIcons[CurrentBall];
     [SerializeField] private List<Move> _activeMoves;
     [SerializeField] private List<Move> _learnedMoves;
     [SerializeField] private List<Move> _preSelectedMoves;
@@ -139,10 +139,10 @@ public class Pokemon
             GetRandomNature();
 
         _currentNature = _defaultNature;
-        AssignAbilityFromID( trainerPokemon.AbilityID );
+        AssignAbilityFromID( trainerPokemon.Ability );
 
         //--Held Item
-        SetupBattleItem( trainerPokemon.HeldItem );
+        SetupBattleItem( trainerPokemon.Item );
 
         //--Effort Points
         _hpEVs      = trainerPokemon.HP_EVs;
@@ -336,14 +336,14 @@ public class Pokemon
             CurrentNature = _currentNature,
             DefaultNature = _defaultNature,
             CurrentAbilityIndex = _currentAbilityIndex,
-            HeldItem = _heldItem.ItemName,
+            HeldItem = _heldItem.Name,
             Friendship = Friendship,
             CanEvolveByLevelUp = CanEvolveByLevelUp,
             CurrentHP = CurrentHP,
             Exp = Exp,
             GainedEffortPoints = GainedEffortPoints,
             RemainingEffortPoints = RemainingEffortPoints,
-            CurrentBall = CurrentBallType,
+            CurrentBall = CurrentBall,
             HP_EVs = HP_EVs,
             ATK_EVs = ATK_EVs,
             DEF_EVs = DEF_EVs,
@@ -581,16 +581,11 @@ public class Pokemon
             LearnedMoves.Add( new Move( newMove ) );
     }
 
-    public void TryReplaceMove( MoveSO newMove, ILearnMoveContext moveMenu, Action<bool> learnMoveComplete, BattleSystem battleSystem ){
-        var moveMenuBattle = (LearnMove_Battle)moveMenu;
-        moveMenuBattle.Setup( this, ActiveMoves.Select( x => x.MoveSO ).ToList(), newMove, learnMoveComplete );
-        battleSystem.PlayerBattleMenu.OnPushNewState?.Invoke( battleSystem.PlayerBattleMenu.MoveLearnSelectionState );
-    }
-
-    public void TryReplaceMove( MoveSO newMove, ILearnMoveContext moveMenu, Action<bool> learnMoveComplete, BagScreen_Pause bagScreen ){
+    public void TryReplaceMove( MoveSO newMove, ILearnMoveContext moveMenu, Action<bool> learnMoveComplete, UI_BagScreen bagScreen )
+    {
         var moveMenuPause = (LearnMove_Pause)moveMenu;
         moveMenuPause.Setup( this, ActiveMoves.Select( x => x.MoveSO ).ToList(), newMove, learnMoveComplete );
-        bagScreen.PauseMenuStateMachine.PushState( bagScreen.LearnMoveMenu );
+        bagScreen.MenuManager.Push( bagScreen.LearnMoveMenu );
     }
 
     public void ReplaceWithNewMove( MoveSO replacedMove, MoveSO newMove )
@@ -695,7 +690,7 @@ public class Pokemon
             return;
         }
 
-        if( EffortValues[stat] >= 252 )
+        if( amount > 0 && EffortValues[stat] >= 252 )
         {
             DialogueManager.Instance.PlaySystemMessage( $"{_nickName}'s {stat} is maxed out!" );
             return;
@@ -750,6 +745,12 @@ public class Pokemon
             { NatureID.Sassy,       new(){ PositiveStat = Stat.SpDefense,   NegativeStat = Stat.Speed } },
             { NatureID.Careful,     new(){ PositiveStat = Stat.SpDefense,   NegativeStat = Stat.SpAttack } },
         };
+
+        foreach( var kvp in Natures )
+        {
+            if( kvp.Key == NatureID.Neutral )
+                Natures[kvp.Key].Description = $"All of this Pokemon's stats grow equally.";
+        }
     }
 
     private float GetNatureModifier( Stat stat )
@@ -1408,6 +1409,7 @@ public class Pokemon
         _actualLevel = _level;
         _level = cap;
         CalculateStats();
+        FullHeal();
     }
 
     public void RestoreActualLevel()
@@ -1475,6 +1477,46 @@ public class Pokemon
         _pid = id;
     }
 
+    public PokemonDetailsSnapshot GetDetailsSnapshot()
+    {
+        PokemonDetailsSnapshot snapshot = new()
+        {
+            PokeSO = PokeSO,
+            Species = PokeSO.Species,
+            Nickname = NickName,
+            DexNo = PokeSO.DexNO,
+            Level = Level,
+            Gender = Gender,
+            Ball = CurrentBall,
+            Shiny = false,
+            Nature = CurrentNature,
+            Ability = AbilityID,
+            Item = HeldItem,
+
+            SevereStatus = SevereStatus != null ? SevereStatus.ID : SevereConditionID.None,
+
+            Moves = ActiveMoves.ToList(),
+
+            HP = Stats[Stat.HP],
+            Atk = Stats[Stat.Attack],
+            Def = Stats[Stat.Defense],
+            SpAtk = Stats[Stat.SpAttack],
+            SpDef = Stats[Stat.SpDefense],
+            Spe = Stats[Stat.Speed],
+
+            HPEV = EffortValues[Stat.HP],
+            AtkEV = EffortValues[Stat.Attack],
+            DefEV = EffortValues[Stat.Defense],
+            SpAtkEV = EffortValues[Stat.SpAttack],
+            SpDefEV = EffortValues[Stat.SpDefense],
+            SpeEV = EffortValues[Stat.Speed],
+
+            Exp = Exp,
+            RemainingEffortPoints = RemainingEffortPoints,
+        };
+
+        return snapshot;
+    }
 }
 
 public enum Gender { Male, Female, None, }
@@ -1483,6 +1525,7 @@ public class Nature
 {
     public Stat PositiveStat { get; set; }
     public Stat NegativeStat { get; set; }
+    public string Description { get; set; }
 }
 
 public enum DirectModifierCause

@@ -14,81 +14,87 @@ public class CharacterShadow : MonoBehaviour
     private float _moveX;
     private float _moveY;
     private bool _wasWalking;
-    private bool _initialized;
+    // private bool _initialized;
 
-    public enum FacingDirection {
-        Up, Down, Left, Right, UpLeft, UpRight, DownLeft, DownRight,
-    }
+    public enum FacingDirection { Up, Down, Left, Right, UpLeft, UpRight, DownLeft, DownRight }
 
     private FacingDirection _facingDirection;
 
-    private void OnEnable(){
-        Portal.OnSceneChanged += ReInitialize;
-        SceneEvents.OnActiveSceneChanged += ReInitialize;
+    private void OnEnable()
+    {
+        // Portal.OnSceneChanged += ReInitialize;
+        // SceneEvents.OnActiveSceneChanged += ReInitialize;
 
         _spriteRenderer = GetComponent<SpriteRenderer>();
         _spriteAnimator = new SpriteAnimator( _spriteRenderer );
 
-        Initialize();
+        // Initialize();
     }
 
-    private void Initialize()
+    // private void Initialize()
+    // {
+    //     _sunTransform = LightReferences.Instance.SunTransform;
+    //     _defaultAnimSheet = _characterAnimator.SpriteSheets.Idle.Down;
+    //     _currentAnimSheet = _defaultAnimSheet;
+    //     _initialized = true;
+    // }
+
+    // private void ReInitialize()
+    // {
+    //     _initialized = false;
+    //     Initialize();
+    // }
+
+    // private void Update()
+    // {
+    //     if( _initialized ){
+    //         var previousAnimSheet = _currentAnimSheet;
+    //         UpdateMovement();
+    //         CalcShadowFacingDirection();
+    //         SetIdleShadowSprites();
+
+    //         if( _currentAnimSheet != previousAnimSheet || _characterAnimator.IsWalking != _wasWalking )
+    //             _spriteAnimator.Start();
+
+    //         if( _characterAnimator.IsWalking ){
+    //             _spriteAnimator.HandleUpdate();
+    //         }else{
+    //             // SetIdleSprites();
+    //             AssignAnimations( _currentAnimSheet );
+    //             _spriteAnimator.Start();
+    //             _spriteAnimator?.HandleUpdate();
+    //         }
+
+    //         _wasWalking = _characterAnimator.IsWalking;
+    //     }
+    // }
+
+    // private void LateUpdate()
+    // {
+    //     Billboard( transform, _sunTransform );
+    // }
+
+    private void Billboard( Transform shadow, Transform directionalLight )
     {
-        _sunTransform = LightReferences.Instance.SunTransform;
-        _defaultAnimSheet = _characterAnimator.SpriteSheets.Idle.Down;
-        _currentAnimSheet = _defaultAnimSheet;
-        _initialized = true;
-    }
-
-    private void ReInitialize(){
-        _initialized = false;
-        Initialize();
-    }
-
-    private void Update(){
-        if( _initialized ){
-            var previousAnimSheet = _currentAnimSheet;
-            UpdateMovement();
-            CalcShadowFacingDirection();
-            SetIdleShadowSprites();
-
-            if( _currentAnimSheet != previousAnimSheet || _characterAnimator.IsWalking != _wasWalking )
-                _spriteAnimator.Start();
-
-            if( _characterAnimator.IsWalking ){
-                _spriteAnimator.HandleUpdate();
-            }else{
-                // SetIdleSprites();
-                AssignAnimations( _currentAnimSheet );
-                _spriteAnimator.Start();
-                _spriteAnimator?.HandleUpdate();
-            }
-
-            _wasWalking = _characterAnimator.IsWalking;
-        }
-    }
-
-    private void LateUpdate(){
-        Billboard( transform, _sunTransform );
-    }
-
-    private void Billboard( Transform shadow, Transform directionalLight ){
         shadow.forward = directionalLight.forward;
     }
 
-    private void UpdateMovement(){
+    private void UpdateMovement()
+    {
         _moveX = _characterAnimator.MoveX;
         _moveY = _characterAnimator.MoveY;
     }
 
-    private void AssignAnimations( List<Sprite> animation ){
+    private void AssignAnimations( List<Sprite> animation )
+    {
         if( animation.Count > 0 || animation != null )
             _spriteAnimator.AnimationFrames = animation;
         else
             _spriteAnimator.AnimationFrames = _defaultAnimSheet;
     }
 
-    private void CalcShadowFacingDirection(){
+    private void CalcShadowFacingDirection()
+    {
         //--Position Update
         Vector3 moveDirection;
         moveDirection.x = _characterAnimator.MoveX;

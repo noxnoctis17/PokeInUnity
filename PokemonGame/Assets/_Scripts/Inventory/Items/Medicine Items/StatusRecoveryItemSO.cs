@@ -84,7 +84,7 @@ public class StatusRecoveryItemSO : ItemSO
     }
 
     public override string UseText( Pokemon pokemon ){
-        return $"You used {ItemName}! {pokemon.NickName} {_recoverText}";
+        return $"You used {Name}! {pokemon.NickName} {_recoverText}";
     }
 
 }

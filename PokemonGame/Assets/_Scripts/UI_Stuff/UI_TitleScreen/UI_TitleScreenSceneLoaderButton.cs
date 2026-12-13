@@ -10,6 +10,7 @@ public class UI_TitleScreenSceneLoaderButton : MonoBehaviour, ISelectHandler, ID
     private UI_TitleScreen _titleScreen;
     [SerializeField] private SceneDetails _scene;
     [SerializeField] private bool _isFreeRoam;
+    [SerializeField] private bool _isStadiumMode;
 
     public void Setup( UI_TitleScreen ts )
     {

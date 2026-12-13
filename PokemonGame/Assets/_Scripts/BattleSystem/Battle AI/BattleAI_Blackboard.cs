@@ -81,15 +81,15 @@ public class BattleAI_Blackboard
         SetActiveBattleAIUnits();
         SetCurrentFieldSnapshot();
 
-        if( _ai.BattleSystem.BattleType != BattleType.WildBattle_1v1 )
-        {
+//         if( _ai.BattleSystem.BattleType != BattleType.WildBattle_1v1 )
+        // {
             OurTeamComposition = CreateTeamComposition( OurTeamAdapters.Values.ToList() );
             TheirTeamComposition = CreateTeamComposition( TheirTeamAdapters.Values.ToList() );
 
             GamePlan = CreateGamePlan( OurTeamComposition, TheirTeamComposition );
 
             UpdateTeamPieceValues();
-        }
+        // }
     }
 
     public void SetupTeamAdapters()
@@ -186,7 +186,11 @@ public class BattleAI_Blackboard
             // Debug.LogError( $"Our unit is: {ourUnits[i].Pokemon.NickName}" );
             if( OurTeamAdapters.TryGetValue( ourUnits[i].Pokemon, out var adapter ) )
             {
-                OurActiveBattleAIUnits.Add( adapter );
+                if( adapter.EndHPR > 0f && adapter.Pokemon.CurrentHP <= 0 )
+                    Debug.LogError( $"Adapter HP Mismatch! Actual Pokemon has fainted!" );
+
+                if( adapter.Pokemon.CurrentHP > 0 )
+                    OurActiveBattleAIUnits.Add( adapter );
             }
         }
 
@@ -196,7 +200,11 @@ public class BattleAI_Blackboard
             // Debug.LogError( $"Their unit is: {theirUnits[i].Pokemon.NickName}." );
             if( TheirTeamAdapters.TryGetValue( theirUnits[i].Pokemon, out var adapter ) )
             {
-                TheirActiveBattleAIUnits.Add( adapter );
+                if( adapter.EndHPR > 0f && adapter.Pokemon.CurrentHP <= 0 )
+                    Debug.LogError( $"Adapter HP Mismatch! Actual Pokemon has fainted!" );
+
+                if( adapter.Pokemon.CurrentHP > 0 )
+                    TheirActiveBattleAIUnits.Add( adapter );
             }
         }
     }
@@ -220,8 +228,27 @@ public class BattleAI_Blackboard
 
         TeamComposition tc = new()
         {
+            ArchetypeScores = new()
+            {
+                { TeamArchetype.HyperOffense,   0 },
+                { TeamArchetype.BulkyOffense,   0 },
+                { TeamArchetype.Balance,        0 },
+                { TeamArchetype.Stall,          0 },
+                { TeamArchetype.HardTrickRoom,  0 },
+            },
+
             Strategies = new(),
-            Strengths = new(),
+
+            Strengths = new()
+            {
+                Offense = 0,
+                Bulk = 0,
+                Utility = 0,
+                Speed = 0,
+                Setup = 0,
+                Pressure = 0,
+            },
+
             StrategyScores = new()
             {
                 { TeamStrategy.HazardPressure,      0 },
@@ -610,21 +637,12 @@ public class BattleAI_Blackboard
 
         // tcLog.Add( "" );
         // tcLog.Add( $"===[Available Strategies]===" );
-        foreach( var strat in tc.Strategies )
+        // foreach( var strat in tc.Strategies )
             // tcLog.Add( $"{strat}" );
 
         //----------------------------------------------------
         //--Determine Primary Archetype-----------------------
         //----------------------------------------------------
-        tc.ArchetypeScores = new()
-        {
-            { TeamArchetype.HyperOffense,   0 },
-            { TeamArchetype.BulkyOffense,   0 },
-            { TeamArchetype.Balance,        0 },
-            { TeamArchetype.Stall,          0 },
-            { TeamArchetype.HardTrickRoom,  0 },
-        };
-
         float offense = tc.Strengths.Offense;
         float bulk = tc.Strengths.Bulk;
         float utility = tc.Strengths.Utility;

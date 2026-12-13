@@ -103,13 +103,12 @@ public class Trainer : MonoBehaviour, IInteractable, ISavable
         yield return null;
 
         //--Build CPU BattleTrainer
-        // var party = BuildTrainerParty();
         BattleTrainer cpuBattleTrainer = BattleTrainerFactory.FromNPC( this );
 
         //--Build Player BattleTrainer
         var playerTrainer = PlayerReferences.Instance.PlayerTrainer;
         var playerBattleTrainer = playerTrainer.MakeBattleTrainer();
-        BattleController.Instance.InitTrainerBattle( playerBattleTrainer, cpuBattleTrainer, BattleType ); //--We pass BattleTrainer here
+        BattleController.Instance.InitTrainerBattle( playerBattleTrainer, cpuBattleTrainer, BattleType, SetDefeated ); //--We pass BattleTrainer here
     }
 
     public IEnumerator InitAITrainerBattle()
@@ -125,7 +124,7 @@ public class Trainer : MonoBehaviour, IInteractable, ISavable
         //--Build Opposing Trainer
         BattleTrainer opposingBattleTrainer = BattleTrainerFactory.FromNPC( _opposingTrainer );
 
-        BattleController.Instance.InitAITrainerBattle( thisBattleTrainer, opposingBattleTrainer, BattleType );
+        BattleController.Instance.InitAITrainerBattle( thisBattleTrainer, opposingBattleTrainer, BattleType, SetDefeated );
     }
 
     private bool CheckIfBattlePossible()
@@ -150,24 +149,33 @@ public class Trainer : MonoBehaviour, IInteractable, ISavable
             return true;
     }
 
-    public void UpdateDialogueObject( DialogueSO dialogueSO ){
+    public void UpdateDialogueObject( DialogueSO dialogueSO )
+    {
         _dialogueSO = dialogueSO;
     }
 
-    public void SetDefeated(){
-        _isDefeated = true;
+    private void SetDefeated( BattleResults results )
+    {
+        if( results.BattleType == BattleType.AI_Singles || results.BattleType == BattleType.AI_Doubles )
+            return;
+
+        Debug.LogError( $"{TrainerName} was defeated!" );
+
+        _isDefeated = results.BottomTrainerVictory;
     }
 
-    public void SetRematchable( bool rematchable ){
+    public void SetRematchable( bool rematchable )
+    {
         _isRematchable = rematchable;
     }
 
-    public object CaptureState(){
+    public object CaptureState()
+    {
         return _isDefeated;
     }
 
-    public void RestoreState( object state ){
+    public void RestoreState( object state )
+    {
         _isDefeated = (bool)state;
     }
-    
 }

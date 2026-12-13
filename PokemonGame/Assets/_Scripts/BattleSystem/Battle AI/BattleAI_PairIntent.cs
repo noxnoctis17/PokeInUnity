@@ -494,110 +494,15 @@ public class BattleAI_PairIntent
             stratLog.Add( $"" );
         }
 
-        //--Entropy stuff
-        // float totalAllStrategyScores = 0;
-        // float activeStrategies = strategyScores.Count( kvp => kvp.Value.FinalScore > 0 );
-
-        // float competitionEntropy = 0f;
-        // float competitionConfidence = 0f;
-
-        // foreach( var kvp in strategyScores )
-        // {            
-        //     totalAllStrategyScores += kvp.Value.FinalScore;
-        // }
-
-        // foreach( var kvp in strategyScores )
-        // {
-        //     if( kvp.Value.FinalScore <= 0 )
-        //         continue;
-
-        //     float v = kvp.Value.FinalScore;
-        //     float p = v / totalAllStrategyScores;
-        //     competitionEntropy -= p * Mathf.Log( p, 2f );
-        // }
-
-        // if( activeStrategies <= 1 )
-        // {
-        //     competitionConfidence = 1f;
-        // }
-        // else
-        // {
-        //     competitionEntropy /= Mathf.Log( activeStrategies, 2f );
-        //     competitionConfidence = Mathf.Clamp01( 1f - competitionEntropy );
-        // }
-
-        // foreach( var kvp in strategyScores )
-        // {
-        //     var strat = kvp.Value;
-        //     float activeSignals = 0;
-        //     float totalPositiveSignals = 0;
-        //     float ic = 0f;
-
-        //     if( strat.PatternScore > 0 )
-        //     {
-        //         activeSignals++;
-        //         totalPositiveSignals += strat.PatternScore;
-        //     }
-
-        //     if( strat.ObservationScore > 0 )
-        //     {
-        //         activeSignals++;
-        //         totalPositiveSignals += strat.ObservationScore;
-        //     }
-
-        //     if( strat.OpportunityScore > 0 )
-        //     {
-        //         activeSignals++;
-        //         totalPositiveSignals += strat.OpportunityScore;
-        //     }
-
-        //     if( strat.CommitmentScore > 0 )
-        //     {
-        //         activeSignals++;
-        //         totalPositiveSignals += strat.CommitmentScore;
-        //     }
-
-        //     if( strat.PatternScore > 0 )
-        //     {
-        //         float p = strat.PatternScore / totalPositiveSignals;
-        //         ic -= p * Mathf.Log( p, 2f );
-        //     }
-
-        //     if( strat.ObservationScore > 0 )
-        //     {
-        //         float p = strat.ObservationScore / totalPositiveSignals;
-        //         ic -= p * Mathf.Log( p, 2f );
-        //     }
-
-        //     if( strat.OpportunityScore > 0 )
-        //     {
-        //         float p = strat.OpportunityScore / totalPositiveSignals;
-        //         ic -= p * Mathf.Log( p, 2f );
-        //     }
-
-        //     if( strat.CommitmentScore > 0 )
-        //     {
-        //         float p = strat.CommitmentScore / totalPositiveSignals;
-        //         ic -= p * Mathf.Log( p, 2f );
-        //     }
-
-        //     if( activeSignals <= 1 )
-        //     {
-        //         strat.InternalConfidence = 1f;
-        //     }
-        //     else
-        //     {
-        //         ic /= Mathf.Log( activeSignals, 2f );
-        //         strat.InternalConfidence = Mathf.Clamp01( 1f - ic );
-        //     }
-        // }
+        if( strategyScores.Count <= 0 || strategyScores.Values.Count <= 0 )
+            Debug.LogError( stratLog.ToString() ); //--this is here because somehow we can produce 0 strategies and error out before producing the proper log
 
         pir.Strategies = strategyScores.OrderByDescending( kvp => kvp.Value.FinalScore ).ToDictionary( kvp => kvp.Key, kvp => kvp.Value );
 
         pir.PrimaryStrategy = pir.Strategies.Values.First();
 
         if( pir.Strategies.Count > 1 )
-            pir.SecondaryStrategy = pir.Strategies.Values.Skip(1).First();
+            pir.SecondaryStrategy = pir.Strategies.Values.Skip( 1 ).First();
 
         stratLog.Add( $"Primary Strategy:.....{pir.PrimaryStrategy.Strategy}, {pir.PrimaryStrategy.FinalScore}" );
 
@@ -611,18 +516,7 @@ public class BattleAI_PairIntent
             stratLog.Add( $"{kvp.Key}:.....{kvp.Value.FinalScore} ({kvp.Value.InternalConfidence})" );
         }
 
-        // pir.CompetitionConfidence = competitionConfidence;
-        // pir.PrimaryConfidence = pir.PrimaryStrategy.InternalConfidence * competitionConfidence;
-
-        // if( pir.Strategies.Count > 1 )
-            // pir.SecondaryConfidence = pir.SecondaryStrategy.InternalConfidence * competitionConfidence;
-        // else
-            // pir.SecondaryConfidence = 0f;
-
         stratLog.Add( $"Confidence no longer implemented 09/06/26" );
-        // stratLog.Add( $"Competition Confidence: {competitionConfidence}" );
-        // stratLog.Add( $"Final Primary Confidence: {pir.PrimaryConfidence}" );
-        // stratLog.Add( $"Final Secondary Confidence: {pir.SecondaryConfidence}" );
 
         string path = Application.persistentDataPath + "/Available Strategies_Log.txt";
         System.IO.File.AppendAllText( path, stratLog.ToString() + "\n" + "\n" + "\n" + "\n" + "\n" );
@@ -3917,13 +3811,17 @@ public class BattleAI_PairIntent
             {
                 //--we have to do this because the Them from a switch intent will be the candidate, not the returning pokemon
                 var theirAlly = _ai.GetActiveAllyAs_Adapter( switchEvidence.Them.Pokemon );
-                var themBefore = _ai.GetActiveAllyAs_Adapter( theirAlly.Pokemon );
 
-                if( themBefore.Ability == AbilityID.Regenerator && themBefore.BeginningHPR <= 0.75f )
-                    renewableResources++;
+                if( theirAlly != null )
+                {
+                    var themBefore = _ai.GetActiveAllyAs_Adapter( theirAlly.Pokemon );
 
-                if( themBefore.Item == ItemBattleEffectID.SitrusBerry || themBefore.Item == ItemBattleEffectID.LumBerry ) //--will need to improve berry detection once more berries are in the game
-                    consumableResources++;
+                    if( themBefore.Ability == AbilityID.Regenerator && themBefore.BeginningHPR <= 0.75f )
+                        renewableResources++;
+
+                    if( themBefore.Item == ItemBattleEffectID.SitrusBerry || themBefore.Item == ItemBattleEffectID.LumBerry ) //--will need to improve berry detection once more berries are in the game
+                        consumableResources++;
+                }
             }
         }
 
@@ -5575,8 +5473,8 @@ public class BattleAI_PairIntent
             switchCandidateEntersSafely = true;
 
         var switchCandidate = switchEvidence.Top.Attacker;
-        var candComp_OurLeft = _ai.Projection.MakeUnitComparison( switchCandidate, ourLeft );
-        var candComp_OurRight = ourRight != null ? _ai.Projection.MakeUnitComparison( switchCandidate, ourRight ) : default;
+        var candComp_OurLeft = ourLeft != null && switchCandidate != null ? _ai.Projection.MakeUnitComparison( switchCandidate, ourLeft ) : default;
+        var candComp_OurRight = ourRight != null && switchCandidate != null ? _ai.Projection.MakeUnitComparison( switchCandidate, ourRight ) : default;
 
         if( candComp_OurLeft.Attacker.BestCurrentPTKO >= PotentialToKO.Risky || ( weHaveRight && candComp_OurRight.Attacker.BestCurrentPTKO >= PotentialToKO.Risky ) )
             switchCandidateHasGoodOffensivePressure = true;
@@ -5674,7 +5572,7 @@ public class BattleAI_PairIntent
         if( theyBenefitTerrain && currentField.TerrainDuration <= 3 )
             boardStateIsTickingDown = true;
 
-        if( theyBenefitTrickRoom && currentField.FieldConditions[FieldConditionID.TrickRoom] <= 3 )
+        if( theyBenefitTrickRoom && currentField.FieldConditions.TryGetValue( FieldConditionID.TrickRoom, out var duration ) && duration <= 3 )
             boardStateIsTickingDown = true;
 
         bool weHaveTaunt = ourLeft.RoleProfile.Traits.Contains( RoleTrait.Taunt ) || weHaveRight && ourRight.RoleProfile.Traits.Contains( RoleTrait.Taunt );

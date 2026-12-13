@@ -1695,7 +1695,7 @@ public class AbilityDB
                         attacker.Pokemon.GiveHeldItem( target.Pokemon.HeldItem );
                         target.Pokemon.RemoveHeldItem();
 
-                        attacker.Pokemon.AddStatusEvent( StatusEventType.Text, $"{attacker.Pokemon.NickName} pickpocketed {target.Pokemon.NickName}'s {attacker.Pokemon.HeldItem.ItemName}!" );
+                        attacker.Pokemon.AddStatusEvent( StatusEventType.Text, $"{attacker.Pokemon.NickName} pickpocketed {target.Pokemon.NickName}'s {attacker.Pokemon.HeldItem.Name}!" );
                     }
                 }
             }

@@ -3,62 +3,70 @@ using NoxNoctisDev.StateMachine;
 using UnityEngine;
 using UnityEngine.UI;
 using DG.Tweening;
+using System;
+using EasyButtons.Editor;
+using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 
-[RequireComponent(typeof(UI_PauseMenuButton_Events))]
-public class UI_PauseMenu : State<UI_PauseMenuStateMachine>
+public class UI_PauseMenu : State<MenuManager>
 {
-    public UI_PauseMenuStateMachine StateMachine { get; private set; }
-    public UI_PauseMenuButton_Events ButtonEvents { get; private set; }
-    [SerializeField] private Button _pokedexButton, _pokemonButton, _bagButton, _saveButton, _optionsButton;
-    private Button[] _buttons;
-    private Button _initialButton;
+    public MenuManager MenuManager { get; private set; }
+    private bool _initialized;
+    [SerializeField] private UI_PauseMenuButton[] _buttons;
+    [SerializeField] private Button_Basic _closeButton;
+    [Header( "Sub Menu States" )]
+    [SerializeField] private UI_PokemonScreen _partyScreen;
+    [SerializeField] private UI_BagScreen _bagScreen;
     private Vector3 _defaultScale;
-    public Button LastButton { get; private set; }
+    public Button_Basic LastButton { get; private set; }
+    public Action<Button_Basic> OnButtonSubmitted;
 
-    private void Awake()
+    public void Initialize()
     {
+        if( _initialized )
+            return;
+
         _defaultScale = transform.localScale;
         ScaleOut();
+
+        SetupButtons();
+
+        _initialized = true;
     }
 
-    public override void EnterState( UI_PauseMenuStateMachine owner )
+    public override void EnterState( MenuManager menuManager )
     {
-        GameStateController.OnGamePaused?.Invoke();
-        StateMachine = owner;
-
-        //--Components
-        ButtonEvents = GetComponent<UI_PauseMenuButton_Events>();
-        // Debug.Log( ButtonEvents );
+        MenuManager = menuManager;
 
         //--Events
-        ButtonEvents.OnButtonSubmitted += SetMemoryButton;
+        OnButtonSubmitted += SetMemoryButton;
+        GlobalReferences.Instance.PlayerInput.UI.Navigate.performed += SelectLastOnEmptyNavigate;
+        GlobalReferences.Instance.PlayerInput.UI.Pause.performed += Close;
 
-        //--Set Controls
-        PlayerReferences.Instance.PlayerController.DisableCharacterControls();
-        PlayerReferences.Instance.PlayerController.EnableUI();
+        //--Configure Menu States
+        _partyScreen.ConfigureOperatingState( PartyScreenConfiguration.Pause );
+        _bagScreen.ConfigureOperatingState( BagScreenConfiguration.Pause );
 
-        //--Throw Buttons in Array for mass handling
-        _buttons = new Button[]{ _pokedexButton, _pokemonButton, _bagButton, _saveButton, _optionsButton };
-        SetupButtons();
+        SetButtonsInteractable( true );
 
         //--Open Menu
         gameObject.SetActive( true );
         ScaleIn();
 
         //--Select Initial Button
-        _initialButton = _pokemonButton;
-        StartCoroutine( SetInitialButton() );
+        LastButton = _buttons[0];
+        LastButton.Select();
     }
 
     public override void ResumeState()
     {
         //--Events
-        ButtonEvents.OnButtonSubmitted += SetMemoryButton;
+        OnButtonSubmitted += SetMemoryButton;
+        GlobalReferences.Instance.PlayerInput.UI.Navigate.performed += SelectLastOnEmptyNavigate;
+        GlobalReferences.Instance.PlayerInput.UI.Pause.performed += Close;
         
         //--Enable interactability of buttons in this menu
-        foreach( Button button in _buttons ){
-            button.interactable = true;
-        }
+        SetButtonsInteractable( true );
 
         ScaleIn();
 
@@ -69,27 +77,36 @@ public class UI_PauseMenu : State<UI_PauseMenuStateMachine>
     public override void PauseState()
     {
         //--Events
-        ButtonEvents.OnButtonSubmitted -= SetMemoryButton;
+        OnButtonSubmitted -= SetMemoryButton;
+        GlobalReferences.Instance.PlayerInput.UI.Navigate.performed -= SelectLastOnEmptyNavigate;
+        GlobalReferences.Instance.PlayerInput.UI.Pause.performed -= Close;
 
         //--Disable interactability of buttons in this menu
-        foreach( Button button in _buttons ){
-            button.interactable = false;
-        }
+        SetButtonsInteractable( false );
 
         ScaleOut();
     }
 
     public override void ExitState()
     {
-        //--Set Controls
-        PlayerReferences.Instance.PlayerController.DisableUI();
-        PlayerReferences.Instance.PlayerController.EnableCharacterControls();
-
         //--Events
-        ButtonEvents.OnButtonSubmitted -= SetMemoryButton;
+        OnButtonSubmitted -= SetMemoryButton;
+        GlobalReferences.Instance.PlayerInput.UI.Navigate.performed -= SelectLastOnEmptyNavigate;
+        GlobalReferences.Instance.PlayerInput.UI.Pause.performed -= Close;
         
-        CloseMenu();
-        GameStateController.OnGameUNPaused?.Invoke();
+        ScaleOut();
+        gameObject.SetActive( false );
+    }
+
+    private void Close( InputAction.CallbackContext context )
+    {
+        Close();
+    }
+
+    public void Close()
+    {
+        if( GameStateController.Instance.CurrentStateEnum == GameStateType.PauseScreen )
+            GameStateController.Instance.GameStateMachine.Pop();
     }
 
     private void ScaleIn()
@@ -104,22 +121,11 @@ public class UI_PauseMenu : State<UI_PauseMenuStateMachine>
 
     private void SetupButtons()
     {
-        foreach( Button button in _buttons ){
-            button.GetComponent<UI_PauseMenuButton>().Setup( this );
-        }
+        for( int i = 0; i < _buttons.Length; i++ )
+            _buttons[i].Setup( this );
     }
 
-    private IEnumerator SetInitialButton()
-    {
-        yield return new WaitForSeconds( 0.15f );
-        if( LastButton != null )
-            SelectMemoryButton();
-        else{
-            SetMemoryButton( _initialButton );
-        }
-    }
-
-    public void SetMemoryButton( Button lastButton )
+    public void SetMemoryButton( Button_Basic lastButton )
     {
         LastButton = lastButton;
         SelectMemoryButton();
@@ -132,17 +138,23 @@ public class UI_PauseMenu : State<UI_PauseMenuStateMachine>
 
     public void ClearMemoryButton()
     {
-        LastButton = null;
-        _initialButton.Select();
+        LastButton = _buttons[0];
     }
 
-    public void CloseMenu()
+    private void SetButtonsInteractable( bool value )
     {
-        ScaleOut();
-        gameObject.SetActive( false );
-        
-        if( GameStateController.Instance.CurrentStateEnum == GameStateType.PauseScreenState )
-            GameStateController.Instance.GameStateMachine.Pop();
+        for( int i = 0; i < _buttons.Length; i++ )
+            _buttons[i].SetInteractable( value );
+
+        _closeButton.SetInteractable( value );
     }
 
+    private void SelectLastOnEmptyNavigate( InputAction.CallbackContext context )
+    {
+        if( EventSystem.current.currentSelectedGameObject != null )
+            return;
+
+        Debug.LogError( $"Attempting to reselect last button on empty navigate... ... ..." );
+        LastButton.Select();
+    }
 }

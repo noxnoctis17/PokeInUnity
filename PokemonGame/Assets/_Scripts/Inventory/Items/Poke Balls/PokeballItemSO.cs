@@ -16,7 +16,7 @@ public class PokeballItemSO : ItemSO
         //--Battle Use, to catch a wild pokemon
         if( BattleSystem.Instance != null )
         {
-            if( GameStateController.Instance.CurrentStateEnum == GameStateType.BattleState )
+            if( GameStateController.Instance.CurrentStateEnum == GameStateType.Battle )
                 if( BattleSystem.Instance.BattleType != BattleType.TrainerSingles || BattleSystem.Instance.BattleType != BattleType.TrainerDoubles )
                     return true;
                 else
@@ -27,7 +27,7 @@ public class PokeballItemSO : ItemSO
         if( pokemon.IsFainted )
             return false;
         
-        if( pokemon.CurrentBallType == _ballType )
+        if( pokemon.CurrentBall == _ballType )
             return false;
 
         pokemon.ChangeCurrentBall( _ballType );
@@ -38,7 +38,7 @@ public class PokeballItemSO : ItemSO
         //--Battle Use, to catch a wild pokemon
         if( BattleSystem.Instance != null )
         {
-            if( GameStateController.Instance.CurrentStateEnum == GameStateType.BattleState )
+            if( GameStateController.Instance.CurrentStateEnum == GameStateType.Battle )
             {
                 if( BattleSystem.Instance.BattleType != BattleType.TrainerSingles || BattleSystem.Instance.BattleType != BattleType.TrainerDoubles )
                     return true;
@@ -50,6 +50,6 @@ public class PokeballItemSO : ItemSO
 
     public override string UseText( Pokemon pokemon )
     {
-        return $"{pokemon.NickName} was placed inside your extra {ItemName}!";
+        return $"{pokemon.NickName} was placed inside your extra {Name}!";
     }
 }

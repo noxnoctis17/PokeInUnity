@@ -33,7 +33,6 @@ public class BattleAI : MonoBehaviour
     public BattleAI_RoleDetection RoleDetection { get; private set; }
     public BattleAI_StatSpreads StatSpreads { get; private set; }
     public BattleAI_ThreatIntent ThreatIntent { get; private set; }
-    // public BattleAI_ThreatIntentEvaluation ThreatIntentEvaluation { get; private set; }
     public BattleAI_PairIntent PairIntent { get; private set; }
     public BattleAI_CoordinationIntent CoordinationIntent { get; private set; }
     public BattleAI_Blackboard Blackboard { get; private set; }
@@ -72,6 +71,8 @@ public class BattleAI : MonoBehaviour
 
         if( battleSystem.BattleType != BattleType.WildBattle_1v1 )
             TrainerSkillModifier = 100f / 100f; //Mathf.Clamp01( battleSystem.TopTrainer1.TrainerSkillLevel / 100f ); //--Temporarily disabling this for now for testing. --07/02/2026
+        else
+            TrainerSkillModifier = 0;
 
         if( battleSystem.BattleType == BattleType.TrainerDoubles || battleSystem.BattleType == BattleType.AI_Doubles )
             IsDoubleBattle = true;
@@ -90,7 +91,6 @@ public class BattleAI : MonoBehaviour
         StatSpreads             = new( this );
         ThreatIntent            = new( this );
         ActionScoring           = new( this );
-        // ThreatIntentEvaluation  = new( this );
         Blackboard              = new( this );
 
         if( IsDoubleBattle )
@@ -513,7 +513,7 @@ public class BattleAI : MonoBehaviour
             //--both of its units to win the game. it shouldn't resort to fully singles style thinking
             //--just because there's only one opposing unit on the field. in fact, this scenario can even be
             //--taken advantage of to create unique coordinations/jobs
-            cir = CoordinationIntent.GetCoordinationIntentResult( default, true );
+            // cir = CoordinationIntent.GetCoordinationIntentResult( default, true );
             yield return null;
         }
 

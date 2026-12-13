@@ -27,5 +27,4 @@ public enum RoundEndPhaseType
     BindingMoves,
     AquaRing,
     AfterNextRound,
-    FaintedPokemonReplacements,
 }

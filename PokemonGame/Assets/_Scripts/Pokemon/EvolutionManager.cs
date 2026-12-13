@@ -35,10 +35,11 @@ public class EvolutionManager : State<GameStateController>
 
         _evolutionUI.SetActive( true );
 
-        PlayerReferences.Instance.PlayerController.EnableUI();
+        GlobalReferences.Instance.ControlSchemeManager.EnableUI();
     }
 
-    public void Update(){
+    public void Update()
+    {
         if( Evolving )
         {
             _pokemonSprite.color = _evolutionSpriteRenderer.color;
@@ -46,19 +47,22 @@ public class EvolutionManager : State<GameStateController>
         }
     }
 
-    public override void ResumeState(){
+    public override void ResumeState()
+    {
         OnEvolutionStateEntered?.Invoke();
-        PlayerReferences.Instance.PlayerController.EnableUI();
+        GlobalReferences.Instance.ControlSchemeManager.EnableUI();
     }
 
-    public override void PauseState(){
+    public override void PauseState()
+    {
         OnEvolutionStateExited?.Invoke();
-        PlayerReferences.Instance.PlayerController.DisableUI();
+        GlobalReferences.Instance.ControlSchemeManager.DisableUI();
     }
 
-    public override void ExitState(){
+    public override void ExitState()
+    {
         OnEvolutionStateExited?.Invoke();
-        PlayerReferences.Instance.PlayerController.DisableUI();
+        GlobalReferences.Instance.ControlSchemeManager.DisableUI();
         _evolutionUI.SetActive( false );
     }
 

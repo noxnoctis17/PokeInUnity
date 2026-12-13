@@ -16,8 +16,8 @@ public class ItemSO : ScriptableObject
     [SerializeField] private bool _canNotSteal;
     
     public ItemCategory ItemCategory => _itemCategory;
-    public string ItemName => _itemName;
-    public string ItemDescription => _itemDescription;
+    public string Name => _itemName;
+    public string Description => _itemDescription;
     public Sprite Icon => _icon;
     public bool HasBattleEffect => _hasBattleEffect;
     public ItemBattleEffectID BattleEffectID => _battleEffectID;

@@ -143,13 +143,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _pokemon:
+    _pid: 
+    _gender: 0
     _pokeSO: {fileID: 0}
     _nickName: 
     _level: 0
+    _currentNature: 0
+    _defaultNature: 0
     _abilityID: 0
     _currentAbilityIndex: 0
     _heldItem: {fileID: 0}
     _gainedEffortPoints: 0
+    _hpEVs: 0
+    _atkEVs: 0
+    _defEVs: 0
+    _spatkEVs: 0
+    _spdefEVs: 0
+    _speEVs: 0
     _currentBallType: 0
     _activeMoves: []
     _learnedMoves: []
@@ -216,7 +226,6 @@ CharacterController:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -422,10 +431,13 @@ SpriteRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 0
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 1b56f80ab9f9cf846813695fba618a68, type: 2}
+  - {fileID: 2100000, guid: b88d74a9cffa35744bae60c0b8e52774, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -471,6 +483,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _idleState: {fileID: 4487573966348556586}
   _walkingState: {fileID: 0}
+  _evolutionState: {fileID: 0}
   _pokemonTransform: {fileID: 1787051004014866960}
   _disableBillboarding: 0
 --- !u!1 &5230650883118398986
@@ -731,6 +744,9 @@ SpriteRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 0
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:

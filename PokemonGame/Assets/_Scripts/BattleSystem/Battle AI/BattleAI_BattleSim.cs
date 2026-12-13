@@ -691,7 +691,7 @@ public class BattleAI_BattleSim
         return RunSimulation( bse, true );
     }
 
-    public TurnOutcomeProjection BuildLookAheadTOP( TurnOutcomeProjection top1, bool log = false )
+    public TurnOutcomeProjection BuildLookAheadTOP( TurnOutcomeProjection top1, bool log = false, bool noRevengeSwitchRecursion = false )
     {
         // CustomLogSession lookaheadLog = new();
 
@@ -700,12 +700,12 @@ public class BattleAI_BattleSim
         // lookaheadLog.Add( $"===================================" );
         // lookaheadLog.Add( $"" );
 
-        IBattleAIUnit attacker = top1.Attacker_EndOfTurnHP > 0f ? top1.Attacker : _ai.CandidateSelect.GetSwitch_Revenge( _ai.Blackboard.TheirActiveBattleAIUnits ).Candidate;
+        IBattleAIUnit attacker = top1.Attacker_EndOfTurnHP > 0f ? top1.Attacker : _ai.CandidateSelect.GetSwitch_Revenge( _ai.Blackboard.TheirActiveBattleAIUnits, noRecursion: noRevengeSwitchRecursion ).Candidate;
         attacker ??= top1.Attacker;
         _unitSim.UpdateUnitForLookAhead( ref attacker );
         bool attackerWasKOd = attacker.Pokemon != top1.Attacker.Pokemon;
 
-        IBattleAIUnit opponent = top1.Opponent_EndOfTurnHP > 0f ? top1.Opponent : _ai.CandidateSelect.GetSwitch_Revenge( _ai.Blackboard.OurActiveBattleAIUnits ).Candidate;
+        IBattleAIUnit opponent = top1.Opponent_EndOfTurnHP > 0f ? top1.Opponent : _ai.CandidateSelect.GetSwitch_Revenge( _ai.Blackboard.OurActiveBattleAIUnits, noRecursion: noRevengeSwitchRecursion ).Candidate;
         opponent ??= top1.Opponent;
         _unitSim.UpdateUnitForLookAhead( ref opponent );
         bool opponentWasKOd = opponent.Pokemon != top1.Opponent.Pokemon;
@@ -716,19 +716,13 @@ public class BattleAI_BattleSim
         SimModuleType attackerModule = SimModuleType.Attack;
         SimModuleType opponentModule = SimModuleType.Attack;
 
-        float ourHPR                        = attacker.BeginningHPR;
-        float theirHPR                      = opponent.BeginningHPR;
-        
-        // var ourEDR                          = _proj.Get_EstimatedDamageResult( attacker, opponent, ourMTR );
-        // var theirEDR                        = _proj.Get_EstimatedDamageResult( opponent, attacker, theirMTR );
+        float ourHPR = attacker.BeginningHPR;
+        float theirHPR = opponent.BeginningHPR;
 
-        // PotentialToKO ourPTKO               = _proj.Get_PotentialToKOResult( ourEDR, ourMTR, opponent ).PTKO;
-        // PotentialToKO theirPTKO             = _proj.Get_PotentialToKOResult( theirEDR, theirMTR, attacker ).PTKO;
+        var fieldSim = _ai.UnitSim.CopySimField( top1.Field );
 
-        var fieldSim                        = _ai.UnitSim.CopySimField( top1.Field );
-
-        var attackerSimUnit                 = _ai.UnitSim.BuildSimUnit( attacker, ourHPR, ourMTR, fieldSim );
-        var opponentSimUnit                 = _ai.UnitSim.BuildSimUnit( opponent, theirHPR, theirMTR, fieldSim );
+        var attackerSimUnit = _ai.UnitSim.BuildSimUnit( attacker, ourHPR, ourMTR, fieldSim );
+        var opponentSimUnit = _ai.UnitSim.BuildSimUnit( opponent, theirHPR, theirMTR, fieldSim );
 
         var ally = top1.AttackerAlly;
         var opponentAlly = top1.OpponentAlly;
@@ -1734,38 +1728,40 @@ public class BattleAI_BattleSim
             {
                 moduleLog?.Add( $"{target.Name} has no more allies on the bench, phazing will do nothing!" );
             }
-            
-            int r = UnityEngine.Random.Range( 0, targetAllies.Count );
-            var replacement = targetAllies[r];
-
-            MoveThreatResult mtr = new()
+            else
             {
-                Score = 0,
-                Modifier = 0,
-                TargetCount = 0,
-                Targets = null,
-                TargetBattleUnits = null,
-                Move = null,
-                EstimatedDamage = 0f,
-                Top = default,
+                int r = UnityEngine.Random.Range( 0, targetAllies.Count );
+                var replacement = targetAllies[r];
 
-                Type = ActionResultType.Switch,
-                ActionType = ActionType.OffensiveSwitch,
-                Candidate = null,
-            };
+                MoveThreatResult mtr = new()
+                {
+                    Score = 0,
+                    Modifier = 0,
+                    TargetCount = 0,
+                    Targets = null,
+                    TargetBattleUnits = null,
+                    Move = null,
+                    EstimatedDamage = 0f,
+                    Top = default,
 
-            string prevName = target.Name;
-            
-            target = _unitSim.BuildSimUnit( replacement, replacement.BeginningHPR, mtr, field );
-            target.Phazed = true;
+                    Type = ActionResultType.Switch,
+                    ActionType = ActionType.OffensiveSwitch,
+                    Candidate = null,
+                };
 
-            moduleLog?.Add( $"Replacing {prevName} with {target.Name} ({replacement.Name})!" );
+                string prevName = target.Name;
+                
+                target = _unitSim.BuildSimUnit( replacement, replacement.BeginningHPR, mtr, field );
+                target.Phazed = true;
 
-            float entryDamageTaken = Apply_HazardDamage( target );
-            moduleLog?.Add( $"{target.Name} took {entryDamageTaken} damage from hazards!" );
+                moduleLog?.Add( $"Replacing {prevName} with {target.Name} ({replacement.Name})!" );
 
-            if( target.EndHPR <= 0f )
-                moduleLog?.Add( $"{target.Name} fainted!" );
+                float entryDamageTaken = Apply_HazardDamage( target );
+                moduleLog?.Add( $"{target.Name} took {entryDamageTaken} damage from hazards!" );
+
+                if( target.EndHPR <= 0f )
+                    moduleLog?.Add( $"{target.Name} fainted!" );
+            }
         }
     }
 

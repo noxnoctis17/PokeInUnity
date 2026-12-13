@@ -16,6 +16,8 @@ public enum BattleType { WildBattle_1v1, WildBattle_2v2, TrainerSingles, Trainer
 [Serializable]
 public class BattleSystem : MonoBehaviour
 {
+    [SerializeField] private GameObject _battleSystemUIContainer;
+
     [Header( "States" )]
     public StateStackMachine<BattleSystem> StateMachine;
     [SerializeField] private BattleSystem_BusyState _busyState;    
@@ -38,23 +40,15 @@ public class BattleSystem : MonoBehaviour
     [SerializeField] private BattleCommandCenter _commandCenter;
     [SerializeField] private BattleArena _battleArena;
     [SerializeField] private BattleComposer _battleComposer;
-    [SerializeField] private Texture2D _statUpEffectTex;
-    [SerializeField] private Texture2D _statDownEffectTex;
-    // [SerializeField] private EventSystem _eventSystem;
     [SerializeField] private List<BattleAI> _activeAITrainers;
     [SerializeField] private List<BattleHUD> _playerHUDs;
     [SerializeField] private List<BattleHUD> _enemyTrainerHUDs;
-    [SerializeField] private BattleHUD _wildPokemonHUD;
-    [SerializeField] private GameObject _wildPokemonCanvas;    
-    [SerializeField] private GameObject _topTrainerCanvas;
-    [SerializeField] private GameObject _bottomTrainerCanvas;
     [SerializeField] private GameObject _playerMenus;
     [SerializeField] private AbilityCutIn _abilityCutIn;
-    [SerializeField] private Transform _damageTakenPopupPrefab;
-    [SerializeField] private PlayerBattleMenu _battleMenu;
-    [SerializeField] private FightMenu _fightMenu;
-    [SerializeField] private PartyScreen_Battle _pkmnMenu;
-    [SerializeField] private PartyDisplay _partyDisplay;
+    [SerializeField] private UI_BattleMenu _battleMenu;
+    [SerializeField] private UI_FightMenu _fightMenu;
+    [SerializeField] private UI_PokemonScreen_BattleMode _pkmnMenu;
+    [SerializeField] private UI_PartyDisplay _partyDisplay;
     [SerializeField] private GameObject _thrownPokeBall;
     [SerializeField] private CinemachineCamera _singleTargetCamera;
 #endregion
@@ -66,6 +60,9 @@ public class BattleSystem : MonoBehaviour
     private List<BattleUnit> _enemyUnits;
     private Queue<Func<IEnumerator>> _eventQueue;
     private Queue<Func<IEnumerator>> _uiQueue;
+    private bool _topVictory;
+    private bool _bottomVictory;
+    private bool _allowEXP;
 #endregion
 #region Public Getters and Properties
     //--public/getters/properties----------------------------------------------
@@ -74,7 +71,7 @@ public class BattleSystem : MonoBehaviour
     public Dictionary<BattleFlag, bool> BattleFlags => _battleFlags;
     public static bool BattleIsActive { get; private set; }
     public BattleComposer BattleComposer => _battleComposer;
-    public EventSystem EventSystem => FindFirstObjectByType<EventSystem>();
+    public EventSystem EventSystem => GlobalReferences.Instance.EventSystem;
     public BattleType BattleType => _battleType;
     public BattleArena BattleArena => _battleArena;
     public List<BattleAI> ActiveAITrainers => _activeAITrainers;
@@ -83,28 +80,24 @@ public class BattleSystem : MonoBehaviour
     public BattleTrainer TopTrainer2 => _topTrainer2;
     public BattleTrainer BottomTrainer1 => _bottomTrainer1;
     public BattleTrainer BottomTrainer2 => _bottomTrainer2;
-    public GameObject TrainerCenter_Top1 { get; private set; }
-    public GameObject TrainerCenter2_Top { get; private set; }
-    public GameObject TrainerCenter_Bottom1 { get; private set; }
-    public GameObject TrainerCenter2_Bottom { get; private set; }
     public List<BattleUnit> PlayerUnits => _playerUnits;
     public List<BattleUnit> EnemyUnits => _enemyUnits;
+    public List<BattleUnit> FaintedUnits { get; private set; }
     public BattleUnit SwitchUnitToPosition;
     public Move LastUsedMove { get; private set; }
     //--HUD
     public List<BattleHUD> PlayerHUDs => _playerHUDs;
     public List<BattleHUD> EnemyHUDs => _enemyTrainerHUDs;
-    public BattleHUD WildPokemonHUD => _wildPokemonHUD;
     //--Dialogue/Damage Text
     public AbilityCutIn AbilityCutIn => _abilityCutIn;
     public static Action<Func<IEnumerator>> EnqueueEventCoroutine;
     public static Action<Func<IEnumerator>> EnqueueUICoroutine;
     public static Transform DamageTakenPopupPrefab;
     //--Menus and Screens
-    public PlayerBattleMenu PlayerBattleMenu => _battleMenu;
-    public FightMenu FightMenu => _fightMenu;
-    public PartyScreen_Battle PKMNMenu => _pkmnMenu;
-    public PartyDisplay PartyDisplay => _partyDisplay;
+    public UI_BattleMenu PlayerBattleMenu => _battleMenu;
+    public UI_FightMenu FightMenu => _fightMenu;
+    public UI_PokemonScreen_BattleMode PKMNMenu => _pkmnMenu;
+    public UI_PartyDisplay PartyDisplay => _partyDisplay;
     //--EXP
     public int TotalPartyExpGain { get; private set; }
     public int TotalPartyEffortGain { get; private set; }
@@ -122,9 +115,7 @@ public class BattleSystem : MonoBehaviour
     public static event Action OnBattleEnded;
     public static event Action OnCommandAdded;
     public static event Action OnCommandRemoved;
-    public static Action OnPlayerPokemonFainted;
-    public static Action OnPlayerChoseNextPokemon;
-    public static Action<List<Pokemon>> OnBattlePartyUpdated;
+    public Action<BattleResults> OnDeliverBattleResults;
 #endregion
 //----------------------------------------------------------------------------
     public bool BattleOver { get; private set; }
@@ -139,8 +130,6 @@ public class BattleSystem : MonoBehaviour
     private BattleTrainer _topTrainer1, _topTrainer2, _bottomTrainer1, _bottomTrainer2;
     private Inventory _playerInventory;
     public int _unitInSelectionIndex = 0;
-    private Pokemon _wildPokemon;
-    private WildPokemon _encounteredPokemon; //--wild pokemon object that you ran into
 
     //--public/getters/properties
     public Inventory PlayerInventory => _playerInventory;
@@ -149,10 +138,10 @@ public class BattleSystem : MonoBehaviour
     public int ActivePlayerUnitsCount => _playerUnits.Count( u => u !=null && u.Pokemon != null && u.Pokemon.CurrentHP > 0 );
     public int ActiveSecondPlayerUnitsCount = 0;
     public int ActiveEnemyUnitsCount => _enemyUnits.Count( u => u !=null && u.Pokemon != null && u.Pokemon.CurrentHP > 0 );
-    public Pokemon WildPokemon => _wildPokemon;
-    public WildPokemon EncounteredPokemon => _encounteredPokemon;
+    public Pokemon WildPokemon { get; private set; }
+    public WildPokemon EncounteredPokemon { get; private set; }
     public bool IsForcedSwitch => _isForcedSwitch;
-    public bool HandleFaintCompleted { get; private set; }
+    public bool HandleFaintCompleted { get; private set; } //--this will become deprecated if we're now handling fainted pokemon post round end phases like we should be.
 #endregion
 //============================================================================================================
     public Battlefield Field { get; private set; }
@@ -194,6 +183,7 @@ public class BattleSystem : MonoBehaviour
         _activeAITrainers = new();
         _playerUnits = new();
         _enemyUnits = new();
+        FaintedUnits = new();
         CommandQueue = new Queue<IBattleCommand>();
         CommandList = new List<IBattleCommand>();
         Field = new( this );
@@ -207,9 +197,12 @@ public class BattleSystem : MonoBehaviour
         StartCoroutine( EventQueueRunner() );
         StartCoroutine( UIQueueRunner() );
 
+        _topVictory = false;
+        _bottomVictory = false;
         TotalPartyExpGain = 0;
         TotalPartyEffortGain = 0;
         BattleIsActive = true;
+
         OnBattleStarted?.Invoke();
 
         OnNewRound += IncrementRounds;
@@ -220,6 +213,18 @@ public class BattleSystem : MonoBehaviour
         OnNewRound -= IncrementRounds;
         _roundEndPhaseState.Clear();
         Instance = null;
+    }
+
+    public void Open()
+    {
+        gameObject.SetActive( true );
+        _battleSystemUIContainer.SetActive( true );
+    }
+
+    public void Close()
+    {
+        gameObject.SetActive( false );
+        _battleSystemUIContainer.SetActive( false );
     }
 
     //--Battle System State Functions. The Current BattleSystem doesn't necessarily progress through states
@@ -255,7 +260,7 @@ public class BattleSystem : MonoBehaviour
         if( BattleType == BattleType.AI_Singles || BattleType == BattleType.AI_Doubles )
             return;
 
-        if( PlayerBattleMenu.StateMachine.CurrentState != PlayerBattleMenu.PausedState )
+        if( PlayerBattleMenu.InternalStates.CurrentState != PlayerBattleMenu.PausedState )
             PlayerBattleMenu.OnPauseState?.Invoke();
     }
 
@@ -399,8 +404,8 @@ public class BattleSystem : MonoBehaviour
 
     public void EnablePokemonSelectScreen()
     {            
-        if( PlayerBattleMenu.StateMachine.CurrentState == PlayerBattleMenu.PausedState )
-            PlayerBattleMenu.OnChangeState?.Invoke( _pkmnMenu );
+        if( PlayerBattleMenu.InternalStates.CurrentState == PlayerBattleMenu.PausedState )
+            PlayerBattleMenu.OpenPartyScreen();
     }
 
     public void AddToEventQueue( Func<IEnumerator> cr, [System.Runtime.CompilerServices.CallerFilePath] string file = "", [System.Runtime.CompilerServices.CallerLineNumber] int line = 0 )
@@ -463,7 +468,7 @@ public class BattleSystem : MonoBehaviour
                 // Debug.Log( $"[UI Queue] Starting UI Coroutine: {next()}" );
                 yield return next();
                 // Debug.Log( $"[UI Queue] Waiting for Dialogue State to End." );
-                yield return new WaitUntil( () => GameStateController.Instance.CurrentStateEnum != GameStateType.DialogueState );
+                yield return new WaitUntil( () => GameStateController.Instance.CurrentStateEnum != GameStateType.Dialogue );
                 // Debug.Log( $"[UI Queue] Finished UI Coroutine: {next()}" );
                 _uiQueueProcessing = false;
             }
@@ -488,7 +493,7 @@ public class BattleSystem : MonoBehaviour
     {
         drainedUnit.Pokemon.DecreaseHP( stolenHP );
         AudioController.Instance.PlaySFX( SoundEffect.DamageEffective );
-        yield return drainedUnit.PokeAnimator.PlayTakeDamageAnimation();
+        yield return drainedUnit.Animator.PlayTakeDamageAnimation();
         yield return drainedUnit.BattleHUD.UpdateHPCoroutine();
         yield return drainedUnit.BattleHUD.WaitForHPUpdate();
 
@@ -496,73 +501,70 @@ public class BattleSystem : MonoBehaviour
 
         healedUnit.Pokemon.IncreaseHP( stolenHP );
         AudioController.Instance.PlaySFX( SoundEffect.HPRestore );
-        yield return healedUnit.PokeAnimator.PlayHealAnimation();
+        yield return healedUnit.Animator.PlayHealAnimation();
         yield return healedUnit.BattleHUD.UpdateHPCoroutine();
         yield return healedUnit.BattleHUD.WaitForHPUpdate();
         
         AddDialogue( $"{drainedUnit.Pokemon.NickName} had its health drained by Leech Seed and given to {healedUnit.Pokemon.NickName}!");
     }
 
+    private void DisplayTrainerHUDs( bool bottom1, bool bottom2, bool top1, bool top2 )
+    {
+        _playerHUDs[0].gameObject.SetActive( bottom1 );
+        _playerHUDs[1].gameObject.SetActive( bottom2 );
+        _enemyTrainerHUDs[0].gameObject.SetActive( top1 );
+        _enemyTrainerHUDs[1].gameObject.SetActive( top2 );
+    }
+
     //--Start setting up a battle. Anything that starts a battle needs to set the Battle Type. The Battle Type is responsible
     //--for HOW the Battle Stage will set itself up. From there, it will add all necessary unit positions to a list
     //--SOMEHOW, we will then assign all necessary Battle Unit objects from the Stage to their correct references here
     //--in the Battle System
-    public void InitializeWildBattle( BattleTrainer player, BattleTrainer cpu )
+    public void InitializeWildBattle( BattleTrainer player, BattleTrainer cpu, WildPokemon encounteredMon )
     {
         _battleType = BattleType.WildBattle_1v1;
 
         //--top Trainer
         _topTrainer1 = cpu;
-        TrainerCenter_Top1 = _topTrainer1.TrainerCenter;
 
         //--Bottom Trainer (Player)
         _bottomTrainer1 = player;
-        TrainerCenter_Bottom1 = PlayerReferences.Instance.PlayerCenter.gameObject;
-        _playerMenus.SetActive( true );
+
+        //--Assign Wild Pokemon to reference fields
+        AssignWildPokemon( encounteredMon );
 
         AudioController.Instance.PlayMusic( MusicTheme.BattleThemeDefault, 10f );
 
-        Action activateCanvasesCallback = () =>
-        {
-            _wildPokemonCanvas.SetActive( true );
-            _bottomTrainerCanvas.SetActive( true );
-        };
-
-        StartCoroutine( BattleSetup( activateCanvasesCallback, null ) );
+        StartCoroutine( BattleSetup( true, false, true, false, true, null ) );
     }
 
-    public void InitializeTrainerSingles( BattleTrainer player, BattleTrainer cpu, StadiumArena arena = null )
+    public void InitializeTrainerSingles( BattleTrainer player, BattleTrainer cpu, Action<BattleResults> deliverBattleResults, bool allowEXP, StadiumArena arena = null )
     {
         _battleType = BattleType.TrainerSingles;
+        OnDeliverBattleResults = deliverBattleResults;
+        _allowEXP = allowEXP;
 
         //--Top Trainer
         _topTrainer1 = cpu;
-        TrainerCenter_Top1 = _topTrainer1.TrainerCenter;
 
         //--Bottom Trainer (Player)
         _bottomTrainer1 = player;
         _bottomTrainer1.InitializePartyScreen();
-        TrainerCenter_Bottom1 = PlayerReferences.Instance.PlayerCenter.gameObject;
-        _playerMenus.SetActive( true );
+        // _playerMenus.SetActive( true );
 
         AudioController.Instance.PlayMusic( cpu.BattleTheme, 10f );
 
-        Action activateCanvasesCallback = () =>
-        {
-            _topTrainerCanvas.SetActive( true );
-            _bottomTrainerCanvas.SetActive( true );
-        };
-
-        StartCoroutine( BattleSetup( activateCanvasesCallback, arena ) );
+        StartCoroutine( BattleSetup( true, false, true, false, true, arena ) );
     }
 
-    public void InitializeTrainerDoubles( BattleTrainer player, BattleTrainer cpu, StadiumArena arena = null )
+    public void InitializeTrainerDoubles( BattleTrainer player, BattleTrainer cpu, Action<BattleResults> deliverBattleResults, bool allowEXP, StadiumArena arena = null )
     {
         _battleType = BattleType.TrainerDoubles;
+        OnDeliverBattleResults = deliverBattleResults;
+        _allowEXP = allowEXP;
 
         //-Top Trainer
         _topTrainer1 = cpu;
-        TrainerCenter_Top1 = _topTrainer1.TrainerCenter;
 
         //--Enabling the second unit HUD for doubles
         for( int i = 0; i < _enemyTrainerHUDs.Count; i++ )
@@ -571,8 +573,7 @@ public class BattleSystem : MonoBehaviour
         //--Bottom Trainer
         _bottomTrainer1 = player;
         _bottomTrainer1.InitializePartyScreen();
-        TrainerCenter_Bottom1 = PlayerReferences.Instance.PlayerCenter.gameObject;
-        _playerMenus.SetActive( true );
+        // _playerMenus.SetActive( true );
 
         //--Enabling the second unit HUD for doubles
         for( int i = 0; i < _playerHUDs.Count; i++ )
@@ -580,50 +581,36 @@ public class BattleSystem : MonoBehaviour
 
         AudioController.Instance.PlayMusic( cpu.BattleTheme, 10f );
 
-        Action activateCanvasesCallback = () =>
-        {
-            _topTrainerCanvas.SetActive( true );
-            _bottomTrainerCanvas.SetActive( true );
-        };
-
-        StartCoroutine( BattleSetup( activateCanvasesCallback, arena ) );
+        StartCoroutine( BattleSetup( true, true, true, true, true, arena ) );
     }
 
-    public void InitializeAISingles( BattleTrainer topTrainer, BattleTrainer bottomTrainer, StadiumArena arena = null )
+    public void InitializeAISingles( BattleTrainer topTrainer, BattleTrainer bottomTrainer, Action<BattleResults> deliverBattleResults, StadiumArena arena = null )
     {
         _battleType = BattleType.AI_Singles;
+        OnDeliverBattleResults = deliverBattleResults;
 
         //--Top Court CPU Trainer
         _topTrainer1 = topTrainer;
-        TrainerCenter_Top1 = _topTrainer1.TrainerCenter;
 
         //--Bottom Court CPU Trainer
         _bottomTrainer1 = bottomTrainer;
-        TrainerCenter_Bottom1 = _bottomTrainer1.TrainerCenter;
 
         int coin = UnityEngine.Random.Range( 0, 2 );
         MusicTheme theme = coin == 0 ? topTrainer.BattleTheme : bottomTrainer.BattleTheme;
         AudioController.Instance.PlayMusic( theme, 5f );
 
-        Action activateCanvasesCallback = () =>
-        {
-            _topTrainerCanvas.SetActive( true );
-            _bottomTrainerCanvas.SetActive( true );
-        };
-
-        StartCoroutine( BattleSetup( activateCanvasesCallback, arena ) );
+        StartCoroutine( BattleSetup( true, false, true, false, false, arena ) );
     }
 
-    private IEnumerator BattleSetup( Action canvasCallback, StadiumArena arena )
+    private IEnumerator BattleSetup( bool bottom1, bool bottom2, bool top1, bool top2, bool battleMenu, StadiumArena arena )
     {
         _unitInSelectionIndex = 0;
-        BattleUIActions.OnBattleSystemBusy?.Invoke();
         PushState( _busyState );
         yield return null;
 
         yield return BattleArena.PrepareArena( this, arena );
 
-        canvasCallback?.Invoke();
+        DisplayTrainerHUDs( bottom1, bottom2, top1, top2 );
 
         yield return BeginBattle();
     }
@@ -653,10 +640,10 @@ public class BattleSystem : MonoBehaviour
     //--the BattleController's InitWildBattle() is called. That method eventually passes the Encounter's reference
     //--to the BattleSystem so that BattleState_Setup can properly call Setup() on the EnemyUnit to properly add the
     //--Wild Encounter as the EnemyUnit's Pokemon
-    public void AssignWildPokemon( WildPokemon wildPokemon )
+    private void AssignWildPokemon( WildPokemon wildPokemon )
     {
-        _wildPokemon = wildPokemon.Pokemon;
-        _encounteredPokemon = wildPokemon;
+        WildPokemon = _topTrainer1.Party[0]; //--this is the cloned instance actively taking part in the battle
+        EncounteredPokemon = wildPokemon;
     }
 
     //--Need to make a round start phase!
@@ -665,12 +652,11 @@ public class BattleSystem : MonoBehaviour
         Field.SetWeather( WeatherController.Instance.CurrentWeather );
         RoundLog.Add( $"===[Beginning Battle]===" );
         if( BattleType == BattleType.WildBattle_1v1 )
-            RoundLog.Add( $"{BottomTrainer1?.TrainerName} vs {_wildPokemon?.NickName}" );
+            RoundLog.Add( $"{BottomTrainer1?.TrainerName} vs {WildPokemon?.NickName}" );
         else
             RoundLog.Add( $"{BottomTrainer1?.TrainerName} vs {TopTrainer1?.TrainerName}" );
 
-        List<BattleUnit> activePokemon = new();
-        activePokemon = GetActiveUnits();
+        List<BattleUnit> activePokemon = GetActiveUnits();
 
         yield return new WaitUntil( () => !_battleArena.CMBrain.IsBlending );
 
@@ -713,9 +699,13 @@ public class BattleSystem : MonoBehaviour
         IncrementRounds();
 
         if( BattleType == BattleType.AI_Singles || BattleType == BattleType.AI_Doubles )
-            PushState( _aiTurnState );
+            PushState( _aiTurnState ); //--ai battles don't use the player's battle menu. i'll add some other navigable spectator menu instead
         else
+        {
+            //--Finally enter and open the battle menu
+            GlobalReferences.Instance.MenuManager.EnterBattleMenuTree();
             PushState( _actionSelectState );
+        }
     }
 
     public void TriggerAbilityCutIn( Pokemon pokemon )
@@ -727,6 +717,15 @@ public class BattleSystem : MonoBehaviour
     public void SetForcedSwitch( bool value )
     {
         _isForcedSwitch = value;
+        //--need to deconstruct what exactly this is doing. i know it's sorta blocking battle progression to allow for
+        //--switches to be made
+        //--but i'm a better coder now, and i can probably rely on a callback or something to 
+        //--handle whatever this is handling, which will be better situationally
+        //--but yeah figure out what this is actually doing and what we might be able to do about it
+        //--and if it is going to be necessary even at all once we migrate the fainted pokemon replacement code out of
+        //--HandleFaintedPokemon() to ReplaceFaintedPokemon()
+        //--it's likely we only need this for phaze/pivot move based switches, in which case those can absolutely use a
+        //--callback instead
     }
 
     public void SetHandleFaintCompleted( bool value )
@@ -1224,7 +1223,7 @@ public class BattleSystem : MonoBehaviour
                     AudioController.Instance.PlaySFX( SoundEffect.StatDown );
 
                 // Debug.Log( $"[Show Status Changes] Stat Change Event" );
-                yield return unit.PokeAnimator.PlayStatChangeAnimation( statusEvent.StageChange );
+                yield return unit.Animator.PlayStatChangeAnimation( statusEvent.StageChange );
                 yield return null;
                 yield return null;
                 // Debug.Log( $"[Show Status Changes] Stat Change Event Complete" );
@@ -1234,7 +1233,7 @@ public class BattleSystem : MonoBehaviour
             {
                 // Debug.Log( $"[Show Status Changes] Damage Event" );
                 AudioController.Instance.PlaySFX( SoundEffect.DamageEffective );
-                yield return unit.PokeAnimator.PlayTakeDamageAnimation();
+                yield return unit.Animator.PlayTakeDamageAnimation();
                 yield return unit.BattleHUD.UpdateHPCoroutine();
                 yield return unit.BattleHUD.WaitForHPUpdate();
                 // Debug.Log( $"[Show Status Changes] Damage Event Complete" );
@@ -1244,7 +1243,7 @@ public class BattleSystem : MonoBehaviour
             {
                 // Debug.Log( $"[Show Status Changes] Heal Event" );
                 AudioController.Instance.PlaySFX( SoundEffect.HPRestore );
-                yield return unit.PokeAnimator.PlayHealAnimation();
+                yield return unit.Animator.PlayHealAnimation();
                 yield return unit.BattleHUD.UpdateHPCoroutine();
                 yield return unit.BattleHUD.WaitForHPUpdate();
                 // Debug.Log( $"[Show Status Changes] Heal Event Complete" );
@@ -1261,7 +1260,7 @@ public class BattleSystem : MonoBehaviour
                 }
 
                 AudioController.Instance.PlaySFX( SoundEffect.DamageEffective );
-                yield return unit.PokeAnimator.PlayTakeDamageAnimation();
+                yield return unit.Animator.PlayTakeDamageAnimation();
                 yield return unit.BattleHUD.UpdateHPCoroutine();
                 yield return unit.BattleHUD.WaitForHPUpdate();
                 // Debug.Log( $"[Show Status Changes] Severe Status Damage Event Complete" );
@@ -1328,7 +1327,7 @@ public class BattleSystem : MonoBehaviour
         checkUnit.Pokemon.ClearStatStages();
 
         checkUnit.Pokemon.SetFainted(); //--Set fainted status condition
-        yield return checkUnit.PokeAnimator.PlayFaintAnimation(); //--fainted animation placeholder
+        yield return checkUnit.Animator.PlayFaintAnimation(); //--fainted animation placeholder
 
         checkUnit.SetFlagActive( UnitFlags.FaintedPreviousTurn, true );
 
@@ -1338,6 +1337,7 @@ public class BattleSystem : MonoBehaviour
             checkUnit.Pokemon.BattleItemEffect?.OnItemExit?.Invoke( checkUnit );
             Field.Weather?.OnExitWeather?.Invoke( checkUnit.Pokemon );
             Field.Terrain?.OnExitTerrain?.Invoke( checkUnit );
+
             var courtEffects = Field.GetUnitCourt( checkUnit ).Conditions;
             foreach( var effect in courtEffects )
                 effect.Value.OnExitCourt?.Invoke( checkUnit, Field );
@@ -1347,7 +1347,7 @@ public class BattleSystem : MonoBehaviour
         }
         else
         {
-            if( checkUnit.Pokemon == _wildPokemon )
+            if( checkUnit.Pokemon == WildPokemon )
             {
                 AddDialogue( $"The wild {checkUnit.Pokemon.NickName} fainted!" );
                 yield return WaitForUIQueue();
@@ -1358,6 +1358,7 @@ public class BattleSystem : MonoBehaviour
                 checkUnit.Pokemon.BattleItemEffect?.OnItemExit?.Invoke( checkUnit );
                 Field.Weather?.OnExitWeather?.Invoke( checkUnit.Pokemon );
                 Field.Terrain?.OnExitTerrain?.Invoke( checkUnit );
+
                 var courtEffects = Field.GetUnitCourt( checkUnit ).Conditions;
                 foreach( var effect in courtEffects )
                     effect.Value.OnExitCourt?.Invoke( checkUnit, Field );
@@ -1367,6 +1368,7 @@ public class BattleSystem : MonoBehaviour
             }
         }
 
+        yield return HandleFaintedPokemon( checkUnit );
         yield return null;
     }
 
@@ -1384,10 +1386,20 @@ public class BattleSystem : MonoBehaviour
             return false;
     }
 
+    public void SetTopVictory( bool value )
+    {
+        _topVictory = value;
+    }
+
+    public void SetBottomVictory( bool value )
+    {
+        _bottomVictory = value;
+    }
+
     //--Command Level
     public IEnumerator HandleFaintedPokemon( BattleUnit faintedUnit )
     {
-        Debug.Log( $"[Battle System][Fainted Pokemon] {faintedUnit.Pokemon.NickName} has fainted!" );
+        FaintedUnits.Add( faintedUnit );
 
         List<IBattleCommand> commandsToRemove = new();
         bool removeFaintedUnitFromQueue = false;
@@ -1425,6 +1437,16 @@ public class BattleSystem : MonoBehaviour
                 RemoveCommandFromQueue( commandsToRemove[i ] );
         }
 
+        yield return _runCommandQueueState.ReorderCommands();
+
+        yield return new WaitUntil( () => !_isForcedSwitch );
+        yield return null;
+
+        SetHandleFaintCompleted( true );
+    }
+
+    public IEnumerator ReplaceFaintedPokemon( BattleUnit faintedUnit )
+    {
         //--If Player Unit has fainted
         if( _playerUnits.Contains( faintedUnit ) )
         {
@@ -1436,7 +1458,9 @@ public class BattleSystem : MonoBehaviour
 
             if( CheckForBattleOver( activePokemon, nextPokemon ) )
             {
+                _topVictory = true;
                 yield return PostBattleScreen();
+                yield break;
             }
             else if( nextPokemon == null && activePokemon.Count > 0 )
             {
@@ -1466,10 +1490,12 @@ public class BattleSystem : MonoBehaviour
         {
             //--For singles BattleTypes, we immediately clear the queue. In the case of an enemy trainer,
             //--we send out their next available pokemon, and if not, the battle is ended because the player won
-            if( faintedUnit.Pokemon == _wildPokemon )
+            if( faintedUnit.Pokemon == WildPokemon )
             {
+                _bottomVictory = true;
                 yield return HandleExpGain( faintedUnit );
                 yield return PostBattleScreen();
+                yield break;
             }
             else
             {
@@ -1480,7 +1506,9 @@ public class BattleSystem : MonoBehaviour
 
                 if( CheckForBattleOver( activeEnemyPokemon, remainingPokemon ) )
                 {
+                    _bottomVictory = true;
                     yield return PostBattleScreen();
+                    yield break;
                 }
                 else if( remainingPokemon == null && activeEnemyPokemon.Count > 0 )
                 {
@@ -1498,22 +1526,23 @@ public class BattleSystem : MonoBehaviour
                 }
             }
         }
-
-        yield return _runCommandQueueState.ReorderCommands();
-
-        yield return new WaitUntil( () => !_isForcedSwitch );
-        yield return null;
-        SetHandleFaintCompleted( true );
     }
 
-    public IEnumerator ThrowPokeball( Item ball ){
-        var playerBallPosition = PlayerReferences.Instance.PlayerCenter.position;
+    public void ClearFaintedPokemonList()
+    {
+        FaintedUnits.Clear();
+    }
+
+    public IEnumerator ThrowPokeball( Item ball )
+    {
+        // var playerBallPosition = PlayerReferences.Instance.PlayerCenter.position;
+        var playerBallPosition = _bottomTrainer1.TrainerCenter.transform.position;
         _playerInventory.UsePokeball( ball );
 
         PokeballItemSO ballItem = (PokeballItemSO)ball.ItemSO;
         PokeBallType ballType = ballItem.BallType;
 
-        AddDialogue( $"You threw a {ball.ItemSO.ItemName}!" );
+        AddDialogue( $"You threw a {ball.ItemSO.Name}!" );
         yield return WaitForUIQueue();
 
         var thrownBall = Instantiate( _thrownPokeBall, playerBallPosition, Quaternion.identity );
@@ -1529,7 +1558,7 @@ public class BattleSystem : MonoBehaviour
         sequence.Append( thrownBall.transform.DOJump( _enemyUnits[0].transform.position + ballBouncePos, 1f, 1, 0.75f ) );
 
         yield return sequence.WaitForCompletion();
-        yield return _enemyUnits[0].PokeAnimator.PlayCaptureAnimation( thrownBall.transform );
+        yield return _enemyUnits[0].Animator.PlayCaptureAnimation( thrownBall.transform );
         AudioController.Instance.PlaySFX( SoundEffect.BattleBallDrop );
         yield return thrownBall.transform.DOMoveY( originalPos.position.y, 0.5f ).WaitForCompletion();
 
@@ -1540,12 +1569,15 @@ public class BattleSystem : MonoBehaviour
         // Debug.Log( _enemyUnit.PokeSO.CatchRate );
         // Debug.Log( $"Shake Count: {shakeCount}" );
 
-        for( int i = 0; i < Mathf.Min( shakeCount, 3 ); i++ ){
+        for( int i = 0; i < Mathf.Min( shakeCount, 3 ); i++ )
+        {
             yield return new WaitForSeconds( 0.5f );
             AudioController.Instance.PlaySFX( SoundEffect.BattleBallShake );
             yield return thrownBall.GetComponentInChildren<PokeballAnimator>().TryCaptureShake();
         }
-        if( shakeCount == 4 ){
+
+        if( shakeCount == 4 )
+        {
             //--Pokemon is Caught
             AudioController.Instance.PlaySFX( SoundEffect.BattleBallClick );
             yield return new WaitUntil( () => !AudioController.Instance.IsPlayingSFX );
@@ -1560,11 +1592,12 @@ public class BattleSystem : MonoBehaviour
             //--Pokemon is added to party post battle, so it doesn't gain exp from itself
             yield return PostBattleScreen( _enemyUnits[0].Pokemon, ballType );
         }
-        else{
+        else
+        {
             //--Pokemon eats your ass
             yield return new WaitForSeconds( 1f );
             yield return thrownBall.GetComponentInChildren<PokeballAnimator>().Fadeout( 0.25f, false );
-            yield return _enemyUnits[0].PokeAnimator.PlayBreakoutAnimation( originalPos );
+            yield return _enemyUnits[0].Animator.PlayBreakoutAnimation( originalPos );
             _singleTargetCamera.gameObject.SetActive( false );
 
             Destroy( thrownBall );
@@ -1603,26 +1636,32 @@ public class BattleSystem : MonoBehaviour
         return shakeCount;
     }
 
-    private IEnumerator PostBattleScreen( Pokemon caughtPokemon = null, PokeBallType ball = PokeBallType.PokeBall ){
+    public IEnumerator PostBattleScreen( Pokemon caughtPokemon = null, PokeBallType ball = PokeBallType.PokeBall )
+    {
         // _battleStateEnum = BattleStateEnum.Busy;
         // SetBusyState();
         WaitForSeconds wait = new( 0.5f );
 
         //--Add Caught Pokemon to Party here AFTER exp calculations, so it doesn't gain EXP from itself being caught LOL
-        if( caughtPokemon != null){
+        if( caughtPokemon != null)
             PlayerReferences.Instance.PlayerTrainer.AddPokemon( caughtPokemon, ball );
-        }
 
-        //--Post Trainer Battle
-        if( BattleType == BattleType.TrainerSingles || BattleType == BattleType.TrainerDoubles ){
-            _topTrainer1.OnDefeated?.Invoke();
-        }
+        //--10/19/26--We removed this. this was actually quite good, i had forgotten that i added a neat callback to battle trainers like this
+        //--however we now need something the battle system uses universally that can be used conditionally per the originating battle caller.
+        //--a callback passed in from the battle caller allows us to do all sorts of things in unique circumstances, and will almost certainly
+        //--be useful for story-related triggers n stuff. so for this reason, as good as this was, we have out grown these action calls.
+        //--We may eventually want a "CaughtPokemonManager" class of some kind that more properly handles capturing a pokemon
+        //--such as allowing inspection, sending to box or bench, releasing immediately, etc.
 
-        if(  BattleType == BattleType.AI_Singles || BattleType == BattleType.AI_Doubles )
-        {
-            _topTrainer1.OnDefeated?.Invoke();
-            _bottomTrainer1.OnDefeated?.Invoke();
-        }
+        // //--Post Trainer Battle
+        // if( BattleType == BattleType.TrainerSingles || BattleType == BattleType.TrainerDoubles )
+        //     _topTrainer1.OnDefeated?.Invoke();
+
+        // if(  BattleType == BattleType.AI_Singles || BattleType == BattleType.AI_Doubles )
+        // {
+        //     _topTrainer1.OnDefeated?.Invoke();
+        //     _bottomTrainer1.OnDefeated?.Invoke();
+        // }
 
         yield return wait;
         EndBattle();
@@ -1641,15 +1680,8 @@ public class BattleSystem : MonoBehaviour
     //--fainted pokemon replacement should actually be the final round end phase. all round end phases play through before a fainted pokemon gets replaced
     //--so it makes sense it's simply a round end phase. it would then also get aborted when a battle has ended instead of making the player send out a replacement
     //--only for the battle to immediately end after
-    private int _endBattleCount = 0;
     public void EndBattle()
     {
-        // Debug.Log( $"[Battle System][End Battle] End Battle Count: {_endBattleCount}" );
-        if( _endBattleCount > 0 )
-            return;
-
-        _endBattleCount++;
-
         StopCoroutine( _runCommandQueueState.ExecuteCommandQueue() );
         StopCoroutine( WaitForUIQueue() );
         StopCoroutine( UIQueueRunner() );
@@ -1666,9 +1698,20 @@ public class BattleSystem : MonoBehaviour
             }
         }
 
-        if( BattleType == BattleType.WildBattle_1v1 ){
-            _encounteredPokemon.Despawn();
-            _encounteredPokemon = null;
+        for( int i = 0; i < _playerUnits.Count; i++ )
+        {
+            _playerUnits[i].Animator.Reset();
+        }
+
+        for( int i = 0; i < _enemyUnits.Count; i++ )
+        {
+            _enemyUnits[i].Animator.Reset();
+        }
+
+        if( BattleType == BattleType.WildBattle_1v1 )
+        {
+            EncounteredPokemon.Despawn();
+            EncounteredPokemon = null;
         }
 
         _playerUnits.Clear();
@@ -1678,29 +1721,25 @@ public class BattleSystem : MonoBehaviour
         CommandList.Clear();
 
         _battleArena.AfterBattleCleanup();
-        _playerHUDs[1].gameObject.SetActive( false );
-        _enemyTrainerHUDs[1].gameObject.SetActive( false );
-        _wildPokemonCanvas.SetActive( false );
-        _topTrainerCanvas.SetActive( false );
-        _bottomTrainerCanvas.SetActive( false );
+        
+        DisplayTrainerHUDs( false, false, false, false );
         _playerMenus.SetActive( false );
 
         Field.SetWeather( WeatherConditionID.None );
-        
-        OnBattleEnded?.Invoke();
-        // PlayerReferences.Instance.PlayerTrainer.PostBattleSync( _bottomTrainer1 );
 
         BattleIsActive = false;
         BattleOver = false;
         GameStateController.Instance.GameStateMachine.Pop();
         AudioController.Instance.PlayMusic( AudioController.Instance.LastOverworldTheme, 5f );
 
+        OnBattleEnded?.Invoke();
+
         int exp = TotalPartyExpGain;
         int ep = TotalPartyEffortGain;
         TotalPartyExpGain = 0;
         TotalPartyEffortGain = 0;
 
-        if( BattleType != BattleType.AI_Singles || BattleType != BattleType.AI_Doubles )
+        if( !_allowEXP && ( BattleType != BattleType.AI_Singles || BattleType != BattleType.AI_Doubles ) )
         {
             _postBattleSummary.gameObject.SetActive( true );
             _postBattleSummary.RunBattleSummary( exp, ep );
@@ -1713,10 +1752,27 @@ public class BattleSystem : MonoBehaviour
 
         _activeAITrainers.Clear();
 
-        Debug.Log( RoundLog.ToString() );
+        // Debug.Log( RoundLog.ToString() );
         string path = Application.persistentDataPath + "/BattleLog.txt";
         System.IO.File.AppendAllText( path, RoundLog.ToString() + "\n" );
         RoundLog.Clear();
+
+        BattleResults results = new()
+        {
+            BattleCompleted = true,
+            BattleType = BattleType,
+
+            TopTrainerVictory = _topVictory,
+            BottomTrainerVictory = _bottomVictory,
+
+            TopTrainer = _topTrainer1,
+            BottomTrainer = _bottomTrainer1,
+        };
+
+        _topVictory = false;
+        _bottomVictory = false;
+
+        OnDeliverBattleResults?.Invoke( results );
     }
 
     private IEnumerator NextUnitInSelection()
@@ -1862,14 +1918,16 @@ public class BattleSystem : MonoBehaviour
         }
     }
 
-    public void SetUseItemCommand( BattleUnit user, Pokemon pokemon, Item item ){
+    public void SetUseItemCommand( BattleUnit user, Pokemon pokemon, Item item )
+    {
         _useItemCommand = new UseItemCommand( this, user, pokemon, item );
         CommandList.Add( _useItemCommand );
         OnCommandAdded?.Invoke();
         StartCoroutine( NextUnitInSelection() );
     }
 
-    public void SetSwitchPokemonCommand( Pokemon pokemon, BattleUnit unitPosition, bool aiSwitch = false ){
+    public void SetSwitchPokemonCommand( Pokemon pokemon, BattleUnit unitPosition, bool aiSwitch = false )
+    {
         _switchPokemonCommand = new SwitchPokemonCommand( pokemon, this, unitPosition, aiSwitch );
         CommandList.Add( _switchPokemonCommand );
 
@@ -1880,19 +1938,23 @@ public class BattleSystem : MonoBehaviour
         }
     }
 
-    public void SetRunFromBattleCommand( BattleUnit user ){
+    public void SetRunFromBattleCommand( BattleUnit user )
+    {
         _runFromBattleCommand = new RunFromBattleCommand( this, user );
         CommandList.Add( _runFromBattleCommand );
         OnCommandAdded?.Invoke();
         StartCoroutine( NextUnitInSelection() );
     }
 
-    public void AddCommand( IBattleCommand command ){
+    public void AddCommand( IBattleCommand command )
+    {
         CommandQueue.Enqueue( command );
     }
 
-    #if UNITY_EDITOR
-    private void OnGUI(){
+#if UNITY_EDITOR
+
+    private void OnGUI()
+    {
         if( !StateMachineDisplays.Show_BattleSystemStateStack )
             return; 
 
@@ -1905,11 +1967,24 @@ public class BattleSystem : MonoBehaviour
 
         GUILayout.BeginArea( new Rect( 0, 500, 600, 500 ) );
         GUILayout.Label( "STATE STACK", style );
-        foreach( var state in StateMachine.StateStack ){
+
+        foreach( var state in StateMachine.StateStack )
             GUILayout.Label( state.GetType().ToString(), style );
-        }
+
         GUILayout.EndArea();
     }
+
 #endif
 
+}
+
+public struct BattleResults
+{
+    public bool BattleCompleted;
+    public BattleType BattleType;
+    public bool TopTrainerVictory;
+    public bool BottomTrainerVictory;
+
+    public BattleTrainer TopTrainer;
+    public BattleTrainer BottomTrainer;
 }

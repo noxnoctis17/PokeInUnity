@@ -68,7 +68,7 @@ public class ComboRecoveryItemSO : ItemSO
 
     public override string UseText( Pokemon pokemon )
     {
-        return $"You used a {ItemName}! {pokemon.NickName} was fully restored!";
+        return $"You used a {Name}! {pokemon.NickName} was fully restored!";
     }
 
 }

@@ -90,7 +90,7 @@ public class BattleComposer : MonoBehaviour
 
             //--Earthquake
             case MoveAnimationType.Earthquake:
-                yield return attacker.PokeAnimator.PlayMoveIntoEarthquakePosition( _battleSystem.BattleArena.ArenaCenterTransform );
+                yield return attacker.Animator.PlayMoveIntoEarthquakePosition( _battleSystem.BattleArena.ArenaCenterTransform );
             break;
 
             //--Fake Out
@@ -183,7 +183,7 @@ public class BattleComposer : MonoBehaviour
             yield return _cameraDelay;
         }
 
-        yield return attacker.PokeAnimator.PlayMoveIntoStrikePosition( target.PokeTransform );
+        yield return attacker.Animator.PlayMoveIntoStrikePosition( target.PokeTransform );
     }
 
     //--Shoot Position
@@ -201,7 +201,7 @@ public class BattleComposer : MonoBehaviour
             yield return _cameraDelay;
         }
 
-        yield return attacker.PokeAnimator.PlayMoveIntoShootPosition( target.PokeTransform );
+        yield return attacker.Animator.PlayMoveIntoShootPosition( target.PokeTransform );
     }
 
 //==========================================================================================================================================
@@ -210,7 +210,7 @@ public class BattleComposer : MonoBehaviour
 
     public IEnumerator RunStatusAttackScene( Move move, BattleUnit attacker, BattleUnit target )
     {
-        yield return attacker.PokeAnimator.PlayStatusAttackAnimation();
+        yield return attacker.Animator.PlayStatusAttackAnimation();
     }
 
     public IEnumerator RunStrikeAttackScene( Move move, BattleUnit attacker, BattleUnit target, int totalHits, int hit )
@@ -233,7 +233,7 @@ public class BattleComposer : MonoBehaviour
             }
         }
 
-        yield return attacker.PokeAnimator.PlayStrikeAnimation( target.PokeTransform, cameraCallback );
+        yield return attacker.Animator.PlayStrikeAnimation( target.PokeTransform, cameraCallback );
     }
 
     public IEnumerator RunShootAttackScene( Move move, BattleUnit attacker, BattleUnit target )
@@ -253,13 +253,13 @@ public class BattleComposer : MonoBehaviour
         }
 
         yield return _cameraDelay;
-        yield return attacker.PokeAnimator.PlayShootAnimation( target.PokeTransform, cameraCallback );
+        yield return attacker.Animator.PlayShootAnimation( target.PokeTransform, cameraCallback );
     }
 
     public IEnumerator RunEarthquakeScene( Move move, BattleUnit attacker )
     {
         yield return _cameraDelay;
-        yield return attacker.PokeAnimator.PlayEarthquakeAnimation( _battleSystem.BattleArena.ArenaCenterTransform );
+        yield return attacker.Animator.PlayEarthquakeAnimation( _battleSystem.BattleArena.ArenaCenterTransform );
     }
 
     public IEnumerator RunFakeOutAttackScene( Move move, BattleUnit attacker, BattleUnit target )
@@ -280,13 +280,13 @@ public class BattleComposer : MonoBehaviour
         }
 
         yield return _cameraDelay;
-        yield return attacker.PokeAnimator.PlayFakeOutAnimation( target.PokeTransform, cameraCallback );
+        yield return attacker.Animator.PlayFakeOutAnimation( target.PokeTransform, cameraCallback );
     }
 
     public IEnumerator RunFastAttackScene( Move move, BattleUnit attacker, BattleUnit target )
     {
         yield return _cameraDelay;
-        yield return attacker.PokeAnimator.PlayFastAnimation( target.PokeTransform );
+        yield return attacker.Animator.PlayFastAnimation( target.PokeTransform );
     }
 
     public IEnumerator RunPivotAttackScene( Move move, BattleUnit attacker, BattleUnit target )
@@ -307,7 +307,7 @@ public class BattleComposer : MonoBehaviour
         }
 
         yield return _cameraDelay;
-        yield return attacker.PokeAnimator.PlayPivotAnimation( target.PokeTransform, cameraCallback );
+        yield return attacker.Animator.PlayPivotAnimation( target.PokeTransform, cameraCallback );
     }
 
     public IEnumerator RunTakeDamagePhase( float typeEffectiveness, BattleUnit target )
@@ -319,7 +319,7 @@ public class BattleComposer : MonoBehaviour
         else if( typeEffectiveness < 1 )
             AudioController.Instance.PlaySFX( SoundEffect.DamageNotEffective );
 
-        yield return target.PokeAnimator.PlayTakeDamageAnimation();
+        yield return target.Animator.PlayTakeDamageAnimation();
         ClearCamera( _lookAtPlayer );
     }
 }

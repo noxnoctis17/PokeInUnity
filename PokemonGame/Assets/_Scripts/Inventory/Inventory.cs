@@ -45,7 +45,7 @@ public class Inventory : MonoBehaviour, ISavable
     }
 
     private IEnumerator ShowItemGet( ItemSO item, int count = 1 ){
-        _itemGetText.text = $"Found X {count} {item.ItemName}";
+        _itemGetText.text = $"Found X {count} {item.Name}";
         _itemIcon.sprite = item.Icon;
 
         yield return new WaitForEndOfFrame();
@@ -168,7 +168,7 @@ public class Item
     public ItemSaveData CreateSaveData(){
         var saveData = new ItemSaveData()
         {
-            ItemName = _itemSO.ItemName,
+            ItemName = _itemSO.Name,
             Count = _itemCount,
         };
 

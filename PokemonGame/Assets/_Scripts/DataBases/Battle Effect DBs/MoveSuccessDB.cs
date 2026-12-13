@@ -622,7 +622,7 @@ public class MoveSuccessDB
                     {
                         if( target.Pokemon.HeldItem != null )
                         {
-                            bs.AddDialogue( $"{target.Pokemon.NickName} is about to be attacked by its {target.Pokemon.HeldItem.ItemName}!" );
+                            bs.AddDialogue( $"{target.Pokemon.NickName} is about to be attacked by its {target.Pokemon.HeldItem.Name}!" );
                             return true;
                         }
                         else

@@ -9,12 +9,16 @@ public class UI_TitleScreen : MonoBehaviour
 {
     public SceneHandler SceneHandler { get; private set; }
 
+    [Header( "Buttons" )]
     [SerializeField] private Button _freeRoamButton;
     [SerializeField] private Button _stadiumButton;
     [SerializeField] private Button _optionsButton;
     [SerializeField] private Button _quitButton;
     [SerializeField] private Image _fade;
     [SerializeField] private GameObject _playerPlatform;
+
+    [Header( "Scenes" )]
+    [SerializeField] private SceneDetails _stadiumScene;
 
     private Button[] _buttons;
     private Button _initialButton;
@@ -24,6 +28,7 @@ public class UI_TitleScreen : MonoBehaviour
     {
         SceneHandler = SceneHandler.Instance;
 
+        _fade.gameObject.SetActive( false );
         _buttons = new Button[]{ _freeRoamButton, _stadiumButton, _optionsButton, _quitButton };
 
         foreach( var b in _buttons)
@@ -44,22 +49,33 @@ public class UI_TitleScreen : MonoBehaviour
     public IEnumerator LoadOverworld()
     {
         yield return null;
+        _fade.DOFade( 0, 0f );
+        _fade.gameObject.SetActive( true );
+        yield return null;
+        yield return null;
         yield return _fade.DOFade( 255, 2f ).WaitForCompletion();
 
         yield return SceneHandler.LoadOverworld();
         yield return null;
 
-        GameStateController.Instance.StartFreeRoam();
+        GameStateController.Instance.StartCampaign();
         gameObject.SetActive( false );
 
+        yield return null;
+        yield return null;
         yield return _fade.DOFade( 0, 2f ).WaitForCompletion();
         yield return null;
+        yield return null;
 
+        _fade.gameObject.SetActive( false );
         _playerPlatform.SetActive( false );
     }
 
     private IEnumerator LoadGameMode( SceneDetails scene )
     {
+        yield return null;
+        _fade.gameObject.SetActive( true );
+        yield return null;
         yield return null;
         yield return _fade.DOFade( 255, 2f ).WaitForCompletion();
 
@@ -68,10 +84,43 @@ public class UI_TitleScreen : MonoBehaviour
 
         gameObject.SetActive( false );
 
+        yield return null;
+        yield return null;
         yield return _fade.DOFade( 0, 2f ).WaitForCompletion();
         yield return null;
+        yield return null;
 
+        _fade.gameObject.SetActive( false );
         _playerPlatform.SetActive( false );
+    }
+
+    public void ContinueButton()
+    {
+        AudioController.Instance.PlaySFX( SoundEffect.ButtonSelect );
+        StartCoroutine( LoadOverworld() );
+    }
+
+    public void NewGameButton()
+    {
+        // AudioController.Instance.PlaySFX( SoundEffect.ButtonSelect );
+        // StartCoroutine( LoadOverworld() );
+    }
+
+    public void StadiumModeButton()
+    {
+        AudioController.Instance.PlaySFX( SoundEffect.ButtonSelect );
+        GameStateController.Instance.StartStadium();
+        LoadScene( _stadiumScene );
+    }
+
+    public void SettingsButton()
+    {
+        
+    }
+
+    public void QuitButton()
+    {
+        
     }
 
     private IEnumerator SetInitialButton()

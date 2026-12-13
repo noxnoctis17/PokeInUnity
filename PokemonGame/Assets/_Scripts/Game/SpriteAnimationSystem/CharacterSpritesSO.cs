@@ -5,13 +5,15 @@ using System;
 [Serializable]
 public class CharacterSpritesSO : ScriptableObject
 {
-    [SerializeField] private Sprite _portrait;
+    [SerializeField] private string _characterName;
+    [SerializeField] private PortraitSheet _portrait;
     [SerializeField] private SpriteSheet _idle;
     [SerializeField] private SpriteSheet _idleBreak;
     [SerializeField] private SpriteSheet _walk;
     [SerializeField] private SpriteSheet _run;
 
-    public Sprite Portrait => _portrait;
+    public string CharacterName => _characterName;
+    public PortraitSheet Portrait => _portrait;
     public SpriteSheet Idle => _idle;
     public SpriteSheet IdleBreak => _idleBreak;
     public SpriteSheet Walk => _walk;

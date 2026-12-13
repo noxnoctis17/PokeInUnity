@@ -11,18 +11,21 @@ public class HPBar : MonoBehaviour
     public Slider RedHPSlider => _redHPSlider;
     public bool IsUpdating { get; private set; }
 
-    public void SetMaxHP( int maxHP ){
+    public void SetMaxHP( int maxHP )
+    {
         _redHPSlider.maxValue = maxHP;
         _instantHPSlider.maxValue = maxHP;
     }
 
-    public void SetHP( int hp, int maxHP ){
+    public void SetHP( int hp, int maxHP )
+    {
         SetMaxHP( maxHP );
         _redHPSlider.value = hp;
         _instantHPSlider.value = hp;
     }
 
-    public IEnumerator AnimateHP( int newHP ){
+    public IEnumerator AnimateHP( int newHP )
+    {
         IsUpdating = true;
 
         float currentHP = _redHPSlider.value;

@@ -2,62 +2,35 @@ using System;
 using NoxNoctisDev.StateMachine;
 using UnityEngine;
 
-public class UI_PauseMenuStateMachine : State<UI_PauseMenuStateMachine>
+public class UI_PauseMenuStateMachine : State<MenuManager>
 {
-    [SerializeField] private State<UI_PauseMenuStateMachine> _pauseMenu;
-    public StateStackMachine<UI_PauseMenuStateMachine> StateMachine { get; private set; }
-    public State<UI_PauseMenuStateMachine> CurrentState => StateMachine.CurrentState;
+    [SerializeField] private State<MenuManager> _pauseMenu;
+    public MenuManager MenuManager { get; private set; }
+    public State<MenuManager> CurrentState => MenuManager.CurrentState;
 
-    private void Start(){
-        //--Setup State Machine
-        StateMachine = new StateStackMachine<UI_PauseMenuStateMachine>( this );
-        PushState( this );
+    public override void EnterState( MenuManager owner )
+    {
+        MenuManager = owner;
+        // PlayerController.OnPause += HandlePauseMenu;
     }
 
-    public void PushState( State<UI_PauseMenuStateMachine> newState ){
-        StateMachine.Push( newState );
+    public override void ResumeState()
+    {
+        // PlayerController.OnPause += HandlePauseMenu;
     }
 
-    public void PopState(){
-        StateMachine.Pop();
+    public override void PauseState()
+    {
+        // PlayerController.OnPause -= HandlePauseMenu;
     }
 
-    public void ChangeState( State<UI_PauseMenuStateMachine> newState ){
-        StateMachine.ChangeState( newState );
+    public override void ExitState()
+    {
+        // PlayerController.OnPause -= HandlePauseMenu;
     }
 
-    public override void EnterState( UI_PauseMenuStateMachine owner ){
-        PlayerController.OnPause += HandlePauseMenu;
-    }
-
-    public override void ResumeState(){
-        PlayerController.OnPause += HandlePauseMenu;
-    }
-
-    public override void PauseState(){
-        PlayerController.OnPause -= HandlePauseMenu;
-    }
-
-    public override void ExitState(){
-        PlayerController.OnPause -= HandlePauseMenu;
-    }
-
-    private void HandlePauseMenu(){
-        // Debug.Log( "HandlePauseMenu()" );
-        if( StateMachine.CurrentState == this ){
-            GameStateController.Instance.PushGameState( PauseScreenState.Instance );
-            PushState( _pauseMenu );
-        }
-        else if( StateMachine.CurrentState == _pauseMenu ){
-            Debug.Log( "popping pause states" );
-            GameStateController.Instance.GameStateMachine.Pop();
-            StateMachine.Pop();
-        }
-        else
-            Debug.LogError( "State out of range or some shit" );
-    }
-
-    private void OnGUI(){
+    private void OnGUI()
+    {
         if( !StateMachineDisplays.Show_PauseScreenStateStack )
             return; 
 
@@ -68,9 +41,12 @@ public class UI_PauseMenuStateMachine : State<UI_PauseMenuStateMachine>
 
         GUILayout.BeginArea( new Rect( 1400, 0, 600, 500 ) );
         GUILayout.Label( "STATE STACK", style );
-        foreach( var state in StateMachine.StateStack ){
+        
+        foreach( var state in MenuManager.StateMachine.StateStack )
+        {
             GUILayout.Label( state.GetType().ToString(), style );
         }
+
         GUILayout.EndArea();
     }
 }

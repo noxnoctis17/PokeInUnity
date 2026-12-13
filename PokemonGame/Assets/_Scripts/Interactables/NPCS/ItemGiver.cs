@@ -12,7 +12,7 @@ public class ItemGiver
     public IEnumerator GiveItem(){
         PlayerReferences.Instance.PlayerInventory.AddItem( _item );
         ItemGiven = true;
-        yield return DialogueManager.Instance.PlaySystemMessageCoroutine( $"You received X  {_count} {_item.ItemName}!" );
+        yield return DialogueManager.Instance.PlaySystemMessageCoroutine( $"You received X  {_count} {_item.Name}!" );
     }
 
     public bool CanGiveItem(){

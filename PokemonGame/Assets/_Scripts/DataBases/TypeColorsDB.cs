@@ -39,6 +39,11 @@ public class TypeColorsDB
         return ( primary, secondary );
     }
 
+    public static Color GetPrimaryTypeColor( PokemonType type )
+    {
+        return TypeColors[type].PrimaryColor;
+    }
+
     private static void SetDictionary(){
          TypeColors = new()
          {

@@ -327,7 +327,7 @@ public class BattleCommandCenter : MonoBehaviour
                 
                 BattleSystem.RoundLog.Add( $"{attacker.Pokemon.NickName}({attacker.Pokemon.CurrentHP}/{attacker.Pokemon.MaxHP}) did {damageDetails.DamageDealt} damage to {target.Pokemon.NickName}({target.Pokemon.CurrentHP}/{target.Pokemon.MaxHP})! Hits: {hits}/{totalHits}" );
 
-                yield return attacker.PokeAnimator.PlayReturnToDefaultPosition();
+                yield return attacker.Animator.PlayReturnToDefaultPosition();
 
                 if( MoveSuccessDB.MoveSuccess.ContainsKey( move.MoveSO.Name ) )
                     MoveSuccessDB.MoveSuccess[move.MoveSO.Name].OnMoveCompleted?.Invoke( attacker, target, move, BattleSystem );
@@ -982,7 +982,7 @@ public class BattleCommandCenter : MonoBehaviour
 
     //--When the player's pokemon faints, this is called explicitly, rather than as a command added to the command queue
     //--Command Level
-    public IEnumerator PerformSwitchPokemonCommand( Pokemon pokemon, BattleUnit unit, bool forcedAI = false )
+    public IEnumerator PerformSwitchPokemonCommand( Pokemon incomingPokemon, BattleUnit unit, bool forcedAI = false )
     {
         BattleSystem.SetBusyState();
 
@@ -992,7 +992,7 @@ public class BattleCommandCenter : MonoBehaviour
             {
                 // Debug.Log( $"Swapping pokemon on the party screen!" );
                 var a = unit.Pokemon;
-                var b = pokemon;
+                var b = incomingPokemon;
                 BattleSystem.BottomTrainer1.SwitchPokemonPosition( a, b );
             }
         }
@@ -1006,7 +1006,7 @@ public class BattleCommandCenter : MonoBehaviour
         else
             trainer = BattleSystem.BottomTrainer1;
 
-        BattleSystem.RoundLog.Add( $"{trainer.TrainerName} is switching {unit.Pokemon?.NickName} for {pokemon?.NickName}" );
+        BattleSystem.RoundLog.Add( $"{trainer.TrainerName} is switching {unit.Pokemon?.NickName} for {incomingPokemon?.NickName}" );
 
         ClearBattleUnit( unit );
 
@@ -1021,9 +1021,9 @@ public class BattleCommandCenter : MonoBehaviour
         }
 
         if( courtLocation == CourtLocation.TopCourt )
-            yield return unit.PokeAnimator.PlayExitBattleAnimation( BattleSystem.TrainerCenter_Top1.transform );
+            yield return unit.Animator.PlayExitBattleAnimation( BattleSystem.TopTrainer1.TrainerCenter.transform );
         else
-            yield return unit.PokeAnimator.PlayExitBattleAnimation( BattleSystem.TrainerCenter_Bottom1.transform );
+            yield return unit.Animator.PlayExitBattleAnimation( BattleSystem.BottomTrainer1.TrainerCenter.transform );
 
         //--Check for phase-out
         // Debug.Log( $"AI {unit.Pokemon.NickName}'s Phased flag is: {unit.Flags[UnitFlags.Phazed].IsActive}" );
@@ -1048,18 +1048,18 @@ public class BattleCommandCenter : MonoBehaviour
         var allyUnits = BattleSystem.GetAllyUnits( unit );
         
         //--Grab the appropriate unit position and assign the incoming pokemon to it
-        for( int i = 0; i < allyUnits.Count; i++)
+        for( int i = 0; i < allyUnits.Count; i++ )
         {
             if( allyUnits[i].Pokemon == unit.Pokemon )
             {
-                unit.UpdateUnit( pokemon ); //--Assign and setup the new pokemon
+                unit.UpdateUnit( incomingPokemon ); //--Assign and setup the new pokemon
                 unit.ResetTurnsTakenInBattle(); //--Sets turns taken to -1, so they may be incremented to 0 during RoundEndUpdate()
                 unit.Flags[UnitFlags.SuccessiveProtectUses].Count = 0;
             }
         }
 
-        BattleSystem.AddToUIQueue( () => DialogueManager.Instance.PlayTrainerDialogueCR( $"Go, {pokemon.NickName}!", trainer ) );
-        BattleSystem.RoundLog.Add( $"Go, {pokemon.NickName}!" );
+        BattleSystem.AddToUIQueue( () => DialogueManager.Instance.PlayTrainerDialogueCR( $"Go, {incomingPokemon.NickName}!", trainer ) );
+        BattleSystem.RoundLog.Add( $"Go, {incomingPokemon.NickName}!" );
         yield return BattleSystem.WaitForUIQueue();
         AudioController.Instance.PlaySFX( SoundEffect.BattleBallThrow );
 
@@ -1071,9 +1071,9 @@ public class BattleCommandCenter : MonoBehaviour
         BattleSystem.Field.Terrain?.OnEnterTerrain?.Invoke( unit );
 
         if( courtLocation == CourtLocation.TopCourt )
-            yield return unit.PokeAnimator.PlayEnterBattleAnimation( unit.transform, BattleSystem.TrainerCenter_Top1.transform );
+            yield return unit.Animator.PlayEnterBattleAnimation( unit.transform, BattleSystem.TopTrainer1.TrainerCenter.transform );
         else
-            yield return unit.PokeAnimator.PlayEnterBattleAnimation( unit.transform, BattleSystem.TrainerCenter_Bottom1.transform );
+            yield return unit.Animator.PlayEnterBattleAnimation( unit.transform, BattleSystem.BottomTrainer1.TrainerCenter.transform );
 
         yield return new WaitForSeconds( 0.25f );
 
@@ -1110,15 +1110,8 @@ public class BattleCommandCenter : MonoBehaviour
 
             BattleSystem.AddToEventQueue( () => BattleSystem.CheckForFaint( unit ) );
             yield return null;
+
             yield return BattleSystem.WaitForEventQueue();
-
-            if( unit.Pokemon.IsFainted )
-            {
-                BattleSystem.SetHandleFaintCompleted( false );
-                yield return BattleSystem.HandleFaintedPokemon( unit );
-                yield return new WaitUntil( () => BattleSystem.HandleFaintCompleted );
-            }
-
             yield return BattleSystem.WaitForUIQueue();
 
             for( int i = 0; i < effectsFlaggedForRemoval.Count; i++ )
@@ -1128,7 +1121,7 @@ public class BattleCommandCenter : MonoBehaviour
         }
 
         //--Check if the Pokemon has an entrace ability, then we need to show status changes for all pokemon on the field in case they are effected.
-        pokemon.Ability?.OnAbilityEnter?.Invoke( pokemon, opposingUnits, BattleSystem.Field );
+        incomingPokemon.Ability?.OnAbilityEnter?.Invoke( incomingPokemon, opposingUnits, BattleSystem.Field );
         
         var activeUnits = BattleSystem.GetActiveUnits();
         foreach( var activeUnit in activeUnits )
@@ -1140,7 +1133,7 @@ public class BattleCommandCenter : MonoBehaviour
         yield return BattleSystem.WaitForEventQueue();
 
         //--Apply a held item's entry effect, if it has one
-        pokemon.BattleItemEffect?.OnItemEnter?.Invoke( unit ); //--we use battleUnit here because the swapped in Pokemon should now be swapped into the unit position after being setup earlier.
+        incomingPokemon.BattleItemEffect?.OnItemEnter?.Invoke( unit ); //--we use battleUnit here because the swapped in Pokemon should now be swapped into the unit position after being setup earlier.
         BattleSystem.AddToEventQueue( () => BattleSystem.ShowStatusChanges( unit ) );
         yield return null;
         yield return BattleSystem.WaitForEventQueue();
@@ -1157,20 +1150,21 @@ public class BattleCommandCenter : MonoBehaviour
         yield return new WaitForSeconds( 0.1f );
     }
 
-    public IEnumerator ForcedSwitchPartyMenu( BattleUnit unitPosition ){
+    public IEnumerator ForcedSwitchPartyMenu( BattleUnit unitPosition )
+    {
         BattleSystem.SetForcedSwitch( true );
         BattleSystem.SwitchUnitToPosition = unitPosition;
         BattleSystem.EnablePokemonSelectScreen();
-        BattleUIActions.OnSubMenuOpened?.Invoke();
-        BattleUIActions.OnPkmnMenuOpened?.Invoke();
-        // yield return new WaitUntil( () => !BattleSystem.IsForcedSwitch );
+        // BattleUIActions.OnSubMenuOpened?.Invoke();
+        // BattleUIActions.OnPkmnMenuOpened?.Invoke();
         yield return new WaitForSeconds( 0.1f );
         yield return null;
     }
     
     //--Gunna need to make a "Forced Switch" Pokemon state for fainted unit and move-forced switching resolutions.
     //--It will likely help handle if the ai and the player both faint at the same time as well, right now it's somewhat of a problem
-    public void SetForcedSwitchMon( Pokemon incomingMon, BattleUnit unitPosition ){
+    public void SetForcedSwitchMon( Pokemon incomingMon, BattleUnit unitPosition )
+    {
         StartCoroutine( PerformSwitchPokemonCommand( incomingMon, unitPosition ) );
     }
 
@@ -1178,7 +1172,8 @@ public class BattleCommandCenter : MonoBehaviour
 //--------------------------------------------[ ITEM COMMAND ]-----------------------------------------------
 //-------------------------------------------------------------------------------------------------------
 
-    public IEnumerator PerformUseItemCommand( Pokemon pokemon, Item item ){
+    public IEnumerator PerformUseItemCommand( Pokemon pokemon, Item item )
+    {
         var itemUsed = BattleSystem.PlayerInventory.UseItem( item, pokemon );
 
         if( itemUsed != null ){

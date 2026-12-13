@@ -19,8 +19,9 @@ public class AbilityCutIn : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _abilityNameLeft;
     [SerializeField] private TextMeshProUGUI _userNameLeft;
 
-    public IEnumerator CutIn( Pokemon pokemon, CourtLocation location ){
-        PlayerReferences.Instance.PlayerController.DisableBattleControls();
+    public IEnumerator CutIn( Pokemon pokemon, CourtLocation location )
+    {
+        GlobalReferences.Instance.ControlSchemeManager.DisableBattleControls();
         yield return new WaitForEndOfFrame();
 
         string user = pokemon.NickName;
@@ -47,12 +48,13 @@ public class AbilityCutIn : MonoBehaviour
         }
 
         yield return new WaitForSeconds( 0.1f );
-        PlayerReferences.Instance.PlayerController.EnableBattleControls();
+        GlobalReferences.Instance.ControlSchemeManager.EnableBattleControls();
     }
 
     //---------------------------ANIMATION SWIPE IN-------------------------------
 
-    private IEnumerator AnimateAbilityCutIn( RectTransform rect, CourtLocation location ){
+    private IEnumerator AnimateAbilityCutIn( RectTransform rect, CourtLocation location )
+    {
         var sequence = DOTween.Sequence();
 
         if( location == CourtLocation.TopCourt )

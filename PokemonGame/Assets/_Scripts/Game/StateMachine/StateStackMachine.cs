@@ -8,46 +8,58 @@ public class StateStackMachine<T>
     public Stack<State<T>> StateStack { get; private set; }
     private T _owner;
 
-    public StateStackMachine( T owner ){
+    public StateStackMachine( T owner )
+    {
         _owner = owner;
         StateStack = new Stack<State<T>>();
     }
 
-    public void Push( State<T> newState ){
-        // Debug.Log( $"S{_owner} Push(): {newState}" );
-        StateStack.Push( newState );
-
+    public void Push( State<T> newState )
+    {
         if( CurrentState != null )
             CurrentState.PauseState();
+
+        StateStack.Push( newState );
 
         CurrentState = newState;
         CurrentState.EnterState( _owner );
     }
 
-    public void Pop(){
-        // Debug.Log( $"StateStack Machine Pop() by: {_owner}" );
+    public void Pop()
+    {
+        if( StateStack?.Count <= 0 )
+        {
+            Debug.LogError( $"Tried popping from an empty stack!" );
+            CurrentState = null;
+            return;
+        }
+
         StateStack.Pop();
         CurrentState.ExitState();
 
-        if( StateStack.Peek() != null){
+        if( StateStack?.Count > 0 && StateStack.Peek() != null )
+        {
             CurrentState = StateStack.Peek();
             CurrentState.ResumeState();
         }
+        else
+            CurrentState = null;
     }
 
-    public void ChangeState( State<T> newState ){
-        // Debug.Log( $"S{_owner} ChangeState(): {newState}" );
+    public void ChangeState( State<T> newState )
+    {
         StateStack.Pop().ExitState();
         CurrentState = newState;
         Push( CurrentState );
     }
 
-    public void Update(){
-        // Debug.Log( CurrentState );
+    public void Update()
+    {
         CurrentState.UpdateState();
     }
 
-    public void ClearStack(){
+    public void ClearStack()
+    {
         StateStack.Clear();
     }
 }

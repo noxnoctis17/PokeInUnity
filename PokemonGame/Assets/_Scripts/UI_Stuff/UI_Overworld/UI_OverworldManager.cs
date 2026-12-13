@@ -12,5 +12,4 @@ public class UI_OverworldManager : MonoBehaviour
     private void OnEnable(){
         Instance = this;
     }
-
 }

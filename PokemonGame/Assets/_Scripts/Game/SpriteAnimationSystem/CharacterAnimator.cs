@@ -84,7 +84,8 @@ public class CharacterAnimator : MonoBehaviour
     }
 
     //--Somehow this Just Worked™
-    private void SetSpritePerspective(){
+    private void SetSpritePerspective()
+    {
         //--Sets facing direction based on the player transform forward
         var projection = Vector3.ProjectOnPlane( _camera.transform.forward, _parentTransform.up );
         var angle = Vector3.SignedAngle( projection, _parentTransform.forward, _parentTransform.up );
@@ -105,7 +106,8 @@ public class CharacterAnimator : MonoBehaviour
     }
 
     //--This is to set the shadow facing direction based on the character's forward angle. i don't know math tho lol
-    private void GetCharacterForwardDirection(){
+    private void GetCharacterForwardDirection()
+    {
         var absAngle = Mathf.Abs( _parentTransform.forward.y );
 
         if( absAngle > _rotationStep )
@@ -118,7 +120,8 @@ public class CharacterAnimator : MonoBehaviour
             FacingDirection = Mathf.Sign( absAngle ) < 0 ? FacingDirection.DownLeft    : FacingDirection = FacingDirection.DownRight;
     }
 
-    private void DetectWalking(){
+    private void DetectWalking()
+    {
         if( StateMachine.CurrentState == _walkingState )
             return;
 

@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class PokemonAnimator_IdleState : State<PokemonAnimator>, IPokemonAnimator_SpriteSetter
 {
-    private PokemonAnimator _stateMachine;
+    private PokemonAnimator _animator;
     private SpritePerspective _spritePerspective;
     private List<Sprite> _currentAnimSheet;
     private List<Sprite> _idleUpSprites;
@@ -19,9 +19,9 @@ public class PokemonAnimator_IdleState : State<PokemonAnimator>, IPokemonAnimato
 
     public override void EnterState( PokemonAnimator sm )
     {
-        _stateMachine = sm;
+        _animator = sm;
         // _stateMachine.OnSpritePerspectiveChanged += ChangePerspective;
-        // _stateMachine.SpriteAnimator.Start();
+        _animator.SpriteAnimator.Start();
     }
 
     public override void UpdateState()
@@ -32,7 +32,7 @@ public class PokemonAnimator_IdleState : State<PokemonAnimator>, IPokemonAnimato
     public override void ResumeState()
     {
         // _stateMachine.OnSpritePerspectiveChanged += ChangePerspective;
-        // _stateMachine.SpriteAnimator.Start();
+        _animator.SpriteAnimator.Start();
         // ChangePerspective( _stateMachine.SpritePerspective );
     }
 
@@ -60,7 +60,7 @@ public class PokemonAnimator_IdleState : State<PokemonAnimator>, IPokemonAnimato
 
     private void ChangePerspective()
     {
-        _spritePerspective = _stateMachine.SpritePerspective;
+        _spritePerspective = _animator.SpritePerspective;
 
          //--Assigns idle sprites based on facing direction/transform forward
         switch( _spritePerspective ){
@@ -106,6 +106,6 @@ public class PokemonAnimator_IdleState : State<PokemonAnimator>, IPokemonAnimato
 
         }
 
-        _stateMachine.SetSpriteSheet( _currentAnimSheet );
+        _animator.SetSpriteSheet( _currentAnimSheet );
     }
 }

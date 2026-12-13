@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class BattleController : MonoBehaviour
@@ -18,40 +19,39 @@ public class BattleController : MonoBehaviour
     private void InitWildBattle( WildPokemon encounteredMon )
     {
         //--Push Game State
-        GameStateController.Instance.GameStateMachine.Push( BattleState.Instance );
+        GameStateController.Instance.GameStateMachine.Push( GameStateController.Instance.BattleState );
         
         //--Make Player BattleTrainer
         var playerTrainer = PlayerReferences.Instance.PlayerTrainer;
         var playerBattleTrainer = playerTrainer.MakeBattleTrainer();
 
         //--Make Wild Pokemon BattleTrainer
-        var wildTrainer = BattleTrainerFactory.FromWild( new() );
+        var wildTrainer = BattleTrainerFactory.FromWild( new(){ encounteredMon.Pokemon } );
         
-        //--Assign Encountered Pokemon, Initialize Wild Battle
-        _battleSystem.AssignWildPokemon( encounteredMon );
-        _battleSystem.InitializeWildBattle( playerBattleTrainer, wildTrainer );
+        //--Initialize Wild Battle
+        _battleSystem.InitializeWildBattle( playerBattleTrainer, wildTrainer, encounteredMon );
     }
 
-    public void InitTrainerBattle( BattleTrainer player, BattleTrainer cpu, BattleType battleType, StadiumArena arena = null )
+    public void InitTrainerBattle( BattleTrainer player, BattleTrainer cpu, BattleType battleType, Action<BattleResults> deliverBattleResults, bool allowEXP = true, StadiumArena arena = null )
     {
         //--Push Game State
-        GameStateController.Instance.GameStateMachine.Push( BattleState.Instance );
+        GameStateController.Instance.GameStateMachine.Push( GameStateController.Instance.BattleState );
 
         //--Initialize Trainer Battle
         if( battleType == BattleType.TrainerSingles )
-            _battleSystem.InitializeTrainerSingles( player, cpu, arena );
+            _battleSystem.InitializeTrainerSingles( player, cpu, deliverBattleResults, allowEXP, arena );
 
         if( battleType == BattleType.TrainerDoubles )
-            _battleSystem.InitializeTrainerDoubles( player, cpu, arena );
+            _battleSystem.InitializeTrainerDoubles( player, cpu, deliverBattleResults, allowEXP, arena );
     }
 
-    public void InitAITrainerBattle( BattleTrainer topTrainer, BattleTrainer bottomTrainer, BattleType battleType, StadiumArena arena = null )
+    public void InitAITrainerBattle( BattleTrainer topTrainer, BattleTrainer bottomTrainer, BattleType battleType, Action<BattleResults> deliverBattleResults, StadiumArena arena = null )
     {
         //--Push Game State
-        GameStateController.Instance.GameStateMachine.Push( BattleState.Instance );
+        GameStateController.Instance.GameStateMachine.Push( GameStateController.Instance.BattleState );
         
         //--Initialize AI Trainer Battle
         if( battleType == BattleType.AI_Singles )
-            _battleSystem.InitializeAISingles( topTrainer, bottomTrainer, arena );
+            _battleSystem.InitializeAISingles( topTrainer, bottomTrainer, deliverBattleResults, arena );
     }
 }

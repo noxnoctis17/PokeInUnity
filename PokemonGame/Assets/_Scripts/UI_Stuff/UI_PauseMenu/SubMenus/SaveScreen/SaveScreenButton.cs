@@ -18,7 +18,8 @@ public class SaveScreenButton : MonoBehaviour, ISubmitHandler, ICancelHandler
         _saveButton.Select();
     }
 
-    public void OnSubmit( BaseEventData eventData ){
+    public void OnSubmit( BaseEventData eventData )
+    {
         if( _saveOption == SaveScreenOption.Save )
         {
             SavingSystem.Instance.Save( "SaveSlot_1" );
@@ -30,7 +31,8 @@ public class SaveScreenButton : MonoBehaviour, ISubmitHandler, ICancelHandler
         }
     }
     
-    public void OnCancel( BaseEventData eventData ){
-        _pauseMenuStateMachine.PopState();
+    public void OnCancel( BaseEventData eventData )
+    {
+        _pauseMenuStateMachine.MenuManager.Pop();
     }
 }

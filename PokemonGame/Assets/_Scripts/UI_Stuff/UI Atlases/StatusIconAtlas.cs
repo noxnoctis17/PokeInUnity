@@ -42,12 +42,7 @@ public class StatusIconAtlas : MonoBehaviour
 
     public static Dictionary<SevereConditionID, StatusObject> StatusIcons;
 
-    private void OnEnable()
-    {
-        InitializeDictionary();
-    }
-
-    private void InitializeDictionary()
+    public void Initialize()
     {
         StatusIcons = new()
         {

@@ -2,39 +2,30 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using NoxNoctisDev.StateMachine;
+using UnityEngine.InputSystem;
 
-public class UI_PauseMenuButton : MonoBehaviour, ISelectHandler, IDeselectHandler, ISubmitHandler, ICancelHandler
+public class UI_PauseMenuButton : Button_Basic
 {
     private UI_PauseMenu _pauseMenu;
-    [SerializeField] private State<UI_PauseMenuStateMachine> _pauseMenuState;
-    private Button _thisButton;
-    private UI_PauseMenuButton_Events _buttonEvents;
+    [SerializeField] private State<MenuManager> _pauseMenuState;
 
-    public void Setup( UI_PauseMenu pauseMenu ){
+    public void Setup( UI_PauseMenu pauseMenu )
+    {
         _pauseMenu = pauseMenu;
-        _buttonEvents = _pauseMenu.ButtonEvents;
-        _thisButton = GetComponent<Button>();
     }
 
-    public void OnSelect( BaseEventData eventData ){
-        _buttonEvents.OnButtonSelected?.Invoke( _thisButton );
-        AudioController.Instance.PlaySFX( SoundEffect.ButtonSelect );
-        // Debug.Log( "selected: " + gameObject );
+    public override void OnSubmit( BaseEventData eventData )
+    {
+        base.OnSubmit( eventData );
+        _pauseMenu.OnButtonSubmitted?.Invoke( this );
+
+        if( _pauseMenuState != null )
+            _pauseMenu.MenuManager.Push( _pauseMenuState );
     }
 
-    public void OnDeselect( BaseEventData eventData ){
-        _buttonEvents.OnButtonDeselected?.Invoke( _thisButton );
-        // Debug.Log( "deselected: " + gameObject );
+    public override void OnCancel( BaseEventData eventData )
+    {
+        base.OnCancel( eventData );
+        _pauseMenu.Close();
     }
-
-    public void OnSubmit( BaseEventData eventData ){
-        // Debug.Log( $"{gameObject.name} was submitted" );
-        _buttonEvents.OnButtonSubmitted?.Invoke( _thisButton );
-        _pauseMenu.StateMachine.PushState( _pauseMenuState );
-    }
-
-    public void OnCancel( BaseEventData eventData ){
-        _pauseMenu.StateMachine.PopState();
-    }
-
 }

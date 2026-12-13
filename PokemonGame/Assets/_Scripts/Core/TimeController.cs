@@ -18,48 +18,54 @@ public class TimeController : MonoBehaviour
     public DateTime CurrentTime { get; private set; }
     private TimeSpan _sunRiseTime;
     private TimeSpan _sunSetTime;
-    private bool _battleActive;
+    private bool _updateTimeOfDay;
+    public Action<bool> OnHandleTimePassage;
 
-    
+    private void OnEnable()
+    {
+        OnHandleTimePassage += AllowUpdateTimeOfDay;
+    }
+
+    private void Disable()
+    {
+        OnHandleTimePassage -= AllowUpdateTimeOfDay;
+    }
 
     private void Start()
     {
         Instance = this;
+        _updateTimeOfDay = false;
+
         CurrentTime = DateTime.Now.Date + TimeSpan.FromHours( _startHour );
         _sunRiseTime = TimeSpan.FromHours( _sunRiseHour );
         _sunSetTime = TimeSpan.FromHours( _sunSetHour );
 
         _sun = LightReferences.Instance.SunTransform.GetComponent<Light>();
         _moon = LightReferences.Instance.MoonTransform.GetComponent<Light>();
-
-        BattleSystem.OnBattleStarted += BattleStarted;
-        BattleSystem.OnBattleEnded += BattleEnded;
     }
 
-    private void Update(){
-        if( _battleActive )
+    private void Update()
+    {
+        if( !_updateTimeOfDay )
             return;
 
         UpdateTimeOfDay();
         RotateSun();
     }
 
-    private void BattleStarted()
+    private void AllowUpdateTimeOfDay( bool value )
     {
-        _battleActive = true;
+        _updateTimeOfDay = value;
     }
 
-    private void BattleEnded()
+    private void UpdateTimeOfDay()
     {
-        _battleActive = false;
-    }
-
-    private void UpdateTimeOfDay(){
         CurrentTime = CurrentTime.AddSeconds( Time.deltaTime * _timeMultiplier );
         _timeText.text = CurrentTime.ToString( "hh:mm" );
     }
 
-    private TimeSpan CalculateTimeDifference( TimeSpan fromTime, TimeSpan toTime ){
+    private TimeSpan CalculateTimeDifference( TimeSpan fromTime, TimeSpan toTime )
+    {
         TimeSpan difference = ( toTime - fromTime );
 
         if( difference.TotalSeconds < 0  )
@@ -68,7 +74,8 @@ public class TimeController : MonoBehaviour
         return difference;
     }
 
-    private void RotateSun(){
+    private void RotateSun()
+    {
         float sunRotation;
 
         if( CurrentTime.TimeOfDay > _sunRiseTime && CurrentTime.TimeOfDay < _sunSetTime ){

@@ -2,25 +2,31 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using System.Runtime.Serialization.Formatters.Binary;
 using UnityEngine;
-using UnityEngine.SceneManagement;
+using Newtonsoft.Json;
 
 public class SavingSystem : MonoBehaviour
 {
     public static SavingSystem Instance { get; private set; }
+    public static readonly JsonSerializerSettings JsonSettings = new()
+    {
+        TypeNameHandling = TypeNameHandling.Auto,
+        Formatting = Formatting.Indented,
+        Converters = { new Newtonsoft.Json.Converters.StringEnumConverter() },
+    };
+
+    private Dictionary<string, object> _gameState = new();
+
     private void Awake()
     {
         Instance = this;
     }
 
-    Dictionary<string, object> gameState = new Dictionary<string, object>();
-
     public void CaptureEntityStates(List<SavableEntity> savableEntities)
     {
         foreach (SavableEntity savable in savableEntities)
         {
-            gameState[savable.UniqueId] = savable.CaptureState();
+            _gameState[savable.UniqueId] = savable.CaptureState();
         }
     }
 
@@ -29,21 +35,21 @@ public class SavingSystem : MonoBehaviour
         foreach (SavableEntity savable in savableEntities)
         {
             string id = savable.UniqueId;
-            if (gameState.ContainsKey(id))
-                savable.RestoreState(gameState[id]);
+            if (_gameState.ContainsKey(id))
+                savable.RestoreState(_gameState[id]);
         }
     }
 
     public void Save(string saveFile)
     {
-        CaptureState(gameState);
-        SaveFile(saveFile, gameState);
+        CaptureState(_gameState);
+        SaveFile(saveFile, _gameState);
     }
 
     public void Load(string saveFile)
     {
-        gameState = LoadFile(saveFile);
-        RestoreState(gameState);
+        _gameState = LoadFile(saveFile);
+        RestoreState(_gameState);
     }
 
     public void Delete(string saveFile)
@@ -76,12 +82,8 @@ public class SavingSystem : MonoBehaviour
         string path = GetPath(saveFile);
         print($"saving to {path}");
 
-        using (FileStream fs = File.Open(path, FileMode.Create))
-        {
-            // Serialize our object
-            BinaryFormatter binaryFormatter = new BinaryFormatter();
-            binaryFormatter.Serialize(fs, state);
-        }
+        string json = JsonConvert.SerializeObject( state, JsonSettings );
+        File.WriteAllText( path, json );
     }
 
     Dictionary<string, object> LoadFile(string saveFile)
@@ -90,12 +92,8 @@ public class SavingSystem : MonoBehaviour
         if (!File.Exists(path))
             return new Dictionary<string, object>();
 
-        using (FileStream fs = File.Open(path, FileMode.Open))
-        {
-            // Deserialize our object
-            BinaryFormatter binaryFormatter = new BinaryFormatter();
-            return (Dictionary<string, object>)binaryFormatter.Deserialize(fs);
-        }
+        string json = File.ReadAllText( path );
+        return JsonConvert.DeserializeObject<Dictionary<string, object>>( json, JsonSettings );
     }
 
     private string GetPath(string saveFile)

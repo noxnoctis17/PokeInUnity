@@ -144,20 +144,20 @@ public class BattleHUD : MonoBehaviour
         if( _pokemon.SevereStatus == null )
         {
             _severeStatusContainer.SetActive( false );
-            _battleUnit.PokeAnimator.SetStatusColor( Color.white );
+            _battleUnit.Animator.SetStatusColor( Color.white );
             return;
         }
 
         if( _pokemon.IsFainted )
         {
             _severeStatusIcon.sprite = StatusIconAtlas.FNT;
-            _battleUnit.PokeAnimator.SetStatusColor( StatusIconAtlas.FNTColor );
+            _battleUnit.Animator.SetStatusColor( StatusIconAtlas.FNTColor );
             return;
         }
 
         _severeStatusIcon.sprite = StatusIconAtlas.StatusIcons[_pokemon.SevereStatus.ID].Icon;
         _severeStatusContainer.SetActive( true );
-        _battleUnit.PokeAnimator.SetStatusColor( StatusIconAtlas.StatusIcons[_pokemon.SevereStatus.ID].Color );
+        _battleUnit.Animator.SetStatusColor( StatusIconAtlas.StatusIcons[_pokemon.SevereStatus.ID].Color );
     }
 
     public void RefreshHUD()

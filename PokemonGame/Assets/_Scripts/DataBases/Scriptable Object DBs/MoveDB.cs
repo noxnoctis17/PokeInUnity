@@ -5,7 +5,8 @@ public class MoveDB
 {
     private static Dictionary<string, MoveSO> _moveDB;
 
-    public static void Init(){
+    public static void Init()
+    {
         _moveDB = new();
 
         var dbArray = Resources.LoadAll<MoveSO>( "" );
@@ -20,8 +21,10 @@ public class MoveDB
         }
     }
 
-    public static MoveSO GetMoveByName( string moveName ){
-        if( !_moveDB.ContainsKey( moveName ) ){
+    public static MoveSO GetMoveByName( string moveName )
+    {
+        if( !_moveDB.ContainsKey( moveName ) )
+        {
             Debug.LogError( "Move not found in Move Database!" );
             return null;
         }

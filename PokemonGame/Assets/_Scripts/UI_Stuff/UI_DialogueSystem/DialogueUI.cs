@@ -3,6 +3,7 @@ using System.Collections;
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
+using Unity.VisualScripting;
 
 public class DialogueUI : MonoBehaviour
 {
@@ -169,16 +170,18 @@ public class DialogueUI : MonoBehaviour
 
     private IEnumerator StepThroughSystemMessage( string dialogue, bool skipButton = false )
     {
-        PlayerReferences.Instance.PlayerController.DisableUI();
+        GlobalReferences.Instance.ControlSchemeManager.DisableUI();
         SetDialogueBox();
 
         yield return RunTypingEffect( dialogue, _gameboyText );
 
-        PlayerReferences.Instance.PlayerController.EnableUI();
+        GlobalReferences.Instance.ControlSchemeManager.EnableUI();
         yield return new WaitForEndOfFrame();
         
         if( !BattleSystem.BattleIsActive && !skipButton )
-            yield return new WaitUntil( _playerInput.UI.Submit.WasReleasedThisFrame );
+        {
+            yield return new WaitUntil( () => _playerInput.UI.Submit.WasReleasedThisFrame() || _playerInput.UI.Click.WasReleasedThisFrame() );
+        }
         else
             yield return new WaitForSeconds( 0.5f );
 
@@ -188,14 +191,14 @@ public class DialogueUI : MonoBehaviour
     private IEnumerator StepThroughTrainerDialogue( string dialogue, BattleTrainer trainer )
     {
         // Debug.Log( $"[Battle System][Dialogue UI] The battle trainer is: {trainer} and their name is: {trainer.TrainerName}" );
-        PlayerReferences.Instance.PlayerController.DisableUI();
+        GlobalReferences.Instance.ControlSchemeManager.DisableUI();
         SetDialogueBox( trainer );
 
         yield return RunTypingEffect( dialogue, _dialogueText );
         yield return new WaitForSeconds( 0.5f );
         yield return new WaitForEndOfFrame();
 
-        PlayerReferences.Instance.PlayerController.EnableUI();
+        GlobalReferences.Instance.ControlSchemeManager.EnableUI();
         CloseDialogueBox();
     }
 
@@ -213,7 +216,7 @@ public class DialogueUI : MonoBehaviour
     
     public void CloseDialogueBox()
     {
-        if( GameStateController.Instance.CurrentStateEnum == GameStateType.DialogueState )
+        if( GameStateController.Instance.CurrentStateEnum == GameStateType.Dialogue )
             GameStateController.Instance.GameStateMachine.Pop();
 
         StopAllCoroutines();

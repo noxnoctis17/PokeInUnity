@@ -16,8 +16,13 @@ MonoBehaviour:
   _itemName: Awakening
   _itemDescription: A spray-type medicine to wake the sleeping. It can be used to
     rouse a Pokemon from the clutches of sleep.
-  _icon: {fileID: -2038940302, guid: 21300b8f653f84040b7bd287d401a64f, type: 3}
-  _status: 5
+  _icon: {fileID: 21300000, guid: aff2ca06d8cb6084dbe21c0eefecc9aa, type: 3}
+  _hasBattleEffect: 0
+  _battleEffectID: 0
+  _flingPower: 0
+  _canNotSteal: 0
+  _severeStatus: 0
+  _volatileStatus: 0
   _recoverText: awakened from their sleep!
   _restoreAllStatus: 0
   _revive: 0

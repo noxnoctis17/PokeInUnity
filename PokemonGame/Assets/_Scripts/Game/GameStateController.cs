@@ -1,10 +1,9 @@
 using UnityEngine;
-using UnityEngine.EventSystems;
 using System;
 using System.Collections.Generic;
 using NoxNoctisDev.StateMachine;
 
-public enum GameStateType { FreeRoamState, DialogueState, BattleState, PauseScreenState, TitleScreenState }
+public enum GameStateType { FreeRoam, Dialogue, Battle, PauseScreen, TitleScreen, StadiumMode, EvolutionState }
 
 public class GameStateController : MonoBehaviour
 {
@@ -13,58 +12,47 @@ public class GameStateController : MonoBehaviour
     public StateStackMachine<GameStateController> GameStateMachine { get; private set; }
     public GameStateType CurrentStateEnum { get; private set; }
 
-    [SerializeField] private TitleScreenState _titleScreenState;
-    [SerializeField] private BattleState _battleState;
-    [SerializeField] private FreeRoamState _freeRoamState;
-    [SerializeField] private DialogueState _dialogueState;
-    [SerializeField] private PauseScreenState _pauseScreenState;
+    [Header( "Game States" )]
+    [SerializeField] private GameState_TitleScreen _titleScreenState;
+    [SerializeField] private GameState_Battle _battleState;
+    [SerializeField] private GameState_FreeRoam _freeRoamState;
+    [SerializeField] private GameState_Dialogue _dialogueState;
+    [SerializeField] private GameState_PauseScreen _pauseScreenState;
+    [SerializeField] private GameState_StadiumMode _stadiumMode;
+    private Dictionary<GameStateType, State<GameStateController>> _gameStates;
 
-    public TitleScreenState TitleScreenState => _titleScreenState;
-    public BattleState BattleState => _battleState;
-    public FreeRoamState FreeRoamState => _freeRoamState;
-    public DialogueState DialogueState => _dialogueState;
-    public PauseScreenState PauseScreenState => _pauseScreenState;
-
-//=============================[PRIVATE VARIABLES]=======================================
-    // [SerializeField] private BattleSystem _battleSystem;
-    // [SerializeField] private GameObject _battleSystemContainer;
-    // [SerializeField] private EventSystem _eventSystem;
-
-//=============================[PROPERTIES & PUBLIC GETTERS]=============================
-    // public BattleSystem BattleSystem => _battleSystem;
-    // public GameObject BattleSystemContainer => _battleSystemContainer;
-    // public EventSystem EventSystem => _eventSystem;
+    public GameState_TitleScreen TitleScreenState => _titleScreenState;
+    public GameState_Battle BattleState => _battleState;
+    public GameState_FreeRoam FreeRoamState => _freeRoamState;
+    public GameState_Dialogue DialogueState => _dialogueState;
+    public GameState_PauseScreen PauseScreenState => _pauseScreenState;
     public Stack<StateMachine<WildPokemon>> WildmonStateDisplayTest { get; set; } //--EVENTUALLY REMOVE REMOVE REMOVE!!
-
-//======================================[ACTIONS]========================================
-    public Action OnGameStateChanged;
-    public Action OnDialogueStateEntered;
-    public Action OnDialogueStateExited;
-    public static Action OnGamePaused;
-    public static Action OnGameUNPaused;
-
-//=======================================================================================
 
     private void OnEnable()
     {
         Instance = this;
         WildmonStateDisplayTest = new();
         GameStateMachine = new StateStackMachine<GameStateController>( this );
+        InitializeGameStateDictionary();
+
+        GameEvents.OnGlobalReferenceServicesRegistered += _pauseScreenState.RegisterMenuManager;
     }
 
     public void StartTitleScreen()
     {
-        GameStateMachine.Push( TitleScreenState.Instance );
+        GameStateMachine.Push( GameState_TitleScreen.Instance );
     }
 
-    public void StartFreeRoam()
+    public void StartCampaign()
     {
-        GameStateMachine.Push( FreeRoamState.Instance );
+        GameMode.SetGameMode( CurrentGameMode.Campaign );
+        GameStateMachine.Push( GameState_FreeRoam.Instance );
     }
 
-    public void StartPokemonStadium()
+    public void StartStadium()
     {
-        // GameStateMachine.Push( StadiumState.Instance );
+        GameMode.SetGameMode( CurrentGameMode.Stadium );
+        PushGameState( GameStateType.StadiumMode );
     }
 
     public void PushGameState( State<GameStateController> newState )
@@ -72,13 +60,31 @@ public class GameStateController : MonoBehaviour
         GameStateMachine.Push( newState );
     }
 
+    public void PushGameState( GameStateType state )
+    {
+        PushGameState( _gameStates[state] );
+    }
+
     public void ChangeGameStateEnum( GameStateType stateEnum )
     {
         CurrentStateEnum = stateEnum;
     }
 
-    public static bool EnableStateStack;
+    private void InitializeGameStateDictionary()
+    {
+        _gameStates = new()
+        {
+            { GameStateType.TitleScreen, _titleScreenState },
+            { GameStateType.Battle, _battleState },
+            { GameStateType.FreeRoam, _freeRoamState },
+            { GameStateType.Dialogue, _dialogueState },
+            { GameStateType.PauseScreen, _pauseScreenState },
+            { GameStateType.StadiumMode, _stadiumMode },
+            // { GameStateType.EvolutionState, _evolutionState }, //--eventually get this here! --12/03/26
+        };
+    }
 
+#if UNITY_EDITOR
     private void OnGUI()
     {
         if( !StateMachineDisplays.Show_GameStateStateStack )
@@ -91,10 +97,13 @@ public class GameStateController : MonoBehaviour
 
         GUILayout.BeginArea( new Rect( 710, 0, 600, 500 ) );
         GUILayout.Label( "STATE STACK", style );
-        foreach( var state in GameStateMachine.StateStack ){
+
+        foreach( var state in GameStateMachine.StateStack )
+        {
             GUILayout.Label( state.GetType().ToString(), style );
         }
+
         GUILayout.EndArea();
     }
-
+#endif
 }

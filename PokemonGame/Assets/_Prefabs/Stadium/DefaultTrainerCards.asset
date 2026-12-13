@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76f7f26cf4296b44f8a993f6a6b6b477, type: 3}
+  m_Name: DefaultTrainerCards
+  m_EditorClassIdentifier: 
+  _list:
+  - _unlocked: 1
+    _rentalTeam: {fileID: 11400000, guid: 351f2aa9b1d7310429e8d6792ddaa50d, type: 2}
+    _trainerSprites: {fileID: 11400000, guid: 91d6b637d90727c4cad8ed455358c1df, type: 2}
+    _trainerName: Catch
+    _trainerClass: 3
+    _dialogueColors: {fileID: 11400000, guid: bf5ac1436ecaceb4e8b6b91a4b981553, type: 2}
+  - _unlocked: 1
+    _rentalTeam: {fileID: 11400000, guid: e09a2ca601013eb4c93cec08fe3e4732, type: 2}
+    _trainerSprites: {fileID: 11400000, guid: 91d6b637d90727c4cad8ed455358c1df, type: 2}
+    _trainerName: Catch
+    _trainerClass: 9
+    _dialogueColors: {fileID: 11400000, guid: bf5ac1436ecaceb4e8b6b91a4b981553, type: 2}
+  - _unlocked: 1
+    _rentalTeam: {fileID: 11400000, guid: 85034c7f51fd8874b92e18f85ece5e05, type: 2}
+    _trainerSprites: {fileID: 11400000, guid: 91d6b637d90727c4cad8ed455358c1df, type: 2}
+    _trainerName: Nox
+    _trainerClass: 8
+    _dialogueColors: {fileID: 11400000, guid: bf5ac1436ecaceb4e8b6b91a4b981553, type: 2}
+  - _unlocked: 1
+    _rentalTeam: {fileID: 11400000, guid: d0b634566ece4c4448e458a335fb7c95, type: 2}
+    _trainerSprites: {fileID: 11400000, guid: 91d6b637d90727c4cad8ed455358c1df, type: 2}
+    _trainerName: Revan
+    _trainerClass: 8
+    _dialogueColors: {fileID: 11400000, guid: ad671d68783857748ac8c25caf995908, type: 2}
+  - _unlocked: 1
+    _rentalTeam: {fileID: 11400000, guid: 542f9dbd7d4e4894e8034e110ec9736c, type: 2}
+    _trainerSprites: {fileID: 11400000, guid: 91d6b637d90727c4cad8ed455358c1df, type: 2}
+    _trainerName: Kitsu
+    _trainerClass: 6
+    _dialogueColors: {fileID: 11400000, guid: ad671d68783857748ac8c25caf995908, type: 2}

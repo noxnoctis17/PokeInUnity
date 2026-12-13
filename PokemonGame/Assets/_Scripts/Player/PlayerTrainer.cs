@@ -13,6 +13,7 @@ public class PlayerTrainer : MonoBehaviour
     [SerializeField] private List<Pokemon> _activeParty;
     [SerializeField] private RentalTeamSO _rentalTeam;
     [SerializeField] private bool _useRentalTeam;
+    private bool _initialized;
     private List<Pokemon> _storedParty;
     public int TrainerID { get; private set; }
     public Sprite Portrait => _portrait;
@@ -21,27 +22,34 @@ public class PlayerTrainer : MonoBehaviour
     public TrainerClasses TrainerClass => _trainerClass;
     public GameObject TrainerCenter => PlayerReferences.Instance.PlayerCenter.gameObject;
     public Dictionary<TrainerClasses, string> TrainerClassDB { get; private set; }
-    public event Action<List<Pokemon>> OnPartyUpdated;
 
-    private void Start()
+    public void Initialize()
     {
+        if( _initialized )
+            return;
+        
+        GameEvents.OnPokemonSwitched += SwitchPokemonPosition;
+
         //--Eventually generate this once on new game start, not here.
-        if( TrainerID == 0 || TrainerID < 1 )
+        if( TrainerID < 1 )
             TrainerID = UnityEngine.Random.Range( 1, 9999 );
 
-        if( _storedParty == null )
-            _storedParty = new();
-
-        for( int i = 0; i < _activeParty.Count; i++ )
-        {
-            _activeParty[i].Init();
-        }
+        _storedParty ??= new();
 
         if( _rentalTeam != null && _useRentalTeam )
         {
-            _storedParty = _activeParty;
-            _activeParty = _rentalTeam.BuildParty();
+            ActiveParty = _rentalTeam.BuildParty();
         }
+        else
+        {
+            ActiveParty = _storedParty;
+            for( int i = 0; i < _activeParty.Count; i++ )
+            {
+                _activeParty[i].Init();
+            }
+        }
+
+        _initialized = true;
     }
 
     public BattleTrainer MakeBattleTrainer()
@@ -52,7 +60,7 @@ public class PlayerTrainer : MonoBehaviour
     private void PartySetter( List<Pokemon> party )
     {
         _activeParty = party;
-        OnPartyUpdated?.Invoke( _activeParty );
+        GameEvents.RaisePartyUpdated( _activeParty );
     }
 
     public Pokemon GetHealthyPokemon( List<Pokemon> dontInclude = null )
@@ -72,27 +80,24 @@ public class PlayerTrainer : MonoBehaviour
 
     public void AddPokemon( Pokemon pokemon, PokeBallType ball )
     {
-        Pokemon copyPokemon = new ( pokemon.PokeSO, pokemon.Level );
+        Pokemon copyPokemon = new( pokemon.PokeSO, pokemon.Level );
         copyPokemon.Init();
         copyPokemon.CurrentHP = pokemon.CurrentHP;
         copyPokemon.ChangeCurrentBall( ball );
 
-        if( _activeParty.Count < 6 ){
+        if( _activeParty.Count < 6 )
+        {
             ActiveParty.Add( copyPokemon );
-            OnPartyUpdated?.Invoke( _activeParty );
+            GameEvents.RaisePartyUpdated( _activeParty );
 
             if( pokemon.SevereStatus != null )
                 copyPokemon.SyncSevereStatus( pokemon.SevereStatus.ID );
         }
-        else{
+        else
+        {
             Debug.Log( "Your Party is Full" );
             //--Add to PC
         }
-    }
-
-    public void UpdateParty()
-    {
-        OnPartyUpdated?.Invoke( _activeParty );
     }
 
     public void GiveParty( List<Pokemon> givenParty )
@@ -115,7 +120,7 @@ public class PlayerTrainer : MonoBehaviour
         
         ( _activeParty[indexA], _activeParty[indexB] ) = ( _activeParty[indexB], _activeParty[indexA] );
 
-        OnPartyUpdated?.Invoke( _activeParty );
+        GameEvents.RaisePartyUpdated( _activeParty );
     }
 
     public void PostBattleSync( BattleTrainer battleTrainer )
@@ -144,6 +149,6 @@ public class PlayerTrainer : MonoBehaviour
         }
 
         ActiveParty = battleTrainer.Party.Select( b => ActiveParty.First( p => p.PID == b.PID ) ).ToList();
-        OnPartyUpdated?.Invoke( _activeParty );
+        GameEvents.RaisePartyUpdated( _activeParty );
     }
 }

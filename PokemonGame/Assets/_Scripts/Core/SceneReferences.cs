@@ -6,7 +6,8 @@ public class SceneReferences : MonoBehaviour
     public Transform SunTransform { get; private set; }
     public Transform MoonTransform { get; private set; }
 
-    private void Start(){
+    private void Start()
+    {
         Instance = this;
         SunTransform = LightReferences.Instance.SunTransform;
         MoonTransform = LightReferences.Instance.MoonTransform;

@@ -5269,7 +5269,7 @@ MonoBehaviour:
   _trim: {fileID: 7526935523961280732}
   _pokemonName: {fileID: 1240610064238962799}
   _abilityName: {fileID: 5633899618720444565}
-  _natureText: {fileID: 8551295807068116496}
+  _natureName: {fileID: 8551295807068116496}
   _itemName: {fileID: 7670884641108082789}
   _moveName_1: {fileID: 4523161593012717131}
   _moveName_2: {fileID: 2282970303881802655}

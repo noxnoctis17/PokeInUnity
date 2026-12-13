@@ -72,7 +72,7 @@ public class BattleArena : MonoBehaviour
 
     private void SetArenaPosition( Vector3 arenaPosition )
     {
-        _arenaContainer.transform.localPosition = arenaPosition;
+        _arenaContainer.transform.position = arenaPosition;
     }
 
     private IEnumerator SetCameras( CinemachineCamera camera, GameObject target = null )
@@ -171,12 +171,6 @@ public class BattleArena : MonoBehaviour
         // _doublesCircle2.transform.localScale = Vector3.zero;
         // _doublesCircle3.transform.localScale = Vector3.zero;
         // _doublesCircle4.transform.localScale = Vector3.zero;
-    }
-
-    private IEnumerator AnimateCircle_In( GameObject battlePos, float duration )
-    {
-        yield return null;
-        yield return battlePos.transform.DOScale( _defaultCircleSize, duration ).WaitForCompletion();
     }
 
     private IEnumerator AnimatePokemon_In( GameObject pokeObj )
@@ -401,11 +395,17 @@ public class BattleArena : MonoBehaviour
 
         yield return null;
 
-        Vector3 bottomPos = _singlesBottomTrainer.transform.localPosition;
-        Vector3 topPos = _singlesTopTrainer.transform.localPosition;
+        Vector3 bottomPos = _singlesBottomTrainer.transform.position;
+        Vector3 bottomCenterPos = new( bottomPos.x, bottomPos.y + 0.5f, bottomPos.z );
+        
+        Vector3 topPos = _singlesTopTrainer.transform.position;
+        Vector3 topCenterPos = new( topPos.x, topPos.y + 0.5f, topPos.z );
 
-        stadium.SetTopTrainerPosition( topPos, stadium.ArenaCenter );
         stadium.SetBottomTrainerPosition( bottomPos, stadium.ArenaCenter );
+        stadium.SetTopTrainerPosition( topPos, stadium.ArenaCenter );
+
+        _battleSystem.BottomTrainer1.UpdateCenterPosition( bottomCenterPos );
+        _battleSystem.TopTrainer1.UpdateCenterPosition( topCenterPos );
 
         yield return null;
 
@@ -433,23 +433,21 @@ public class BattleArena : MonoBehaviour
 
         playerUnit.Setup( _battleSystem.BottomTrainer1.GetHealthyPokemon(), _battleSystem.BottomTrainer1, _battleSystem.PlayerHUDs[0], _battleSystem );
 
-        _1v1_AITrainerTop.gameObject.SetActive( true );
-        _battleSystem.AddAITrainer( _1v1_AITrainerTop );
-        
         var playerTrainer = _battleSystem.BottomTrainer1;
         var aiTrainer = _battleSystem.TopTrainer1;
+        
+        _1v1_AITrainerTop.gameObject.SetActive( true );
+        _battleSystem.AddAITrainer( _1v1_AITrainerTop );
 
         enemyUnit.SetAI( true ); //--enable AI for this unit
-        enemyUnit.Setup( _battleSystem.WildPokemon, aiTrainer, _battleSystem.WildPokemonHUD, _battleSystem ); //--REMEMBER!!!!! _singlesUnit2 is not actually being assigned to, it's only here for its position!!
+        enemyUnit.Setup( _battleSystem.TopTrainer1.GetHealthyPokemon(), aiTrainer, _battleSystem.EnemyHUDs[0], _battleSystem );
         _1v1_AITrainerTop.InitializeAI( _battleSystem, enemyUnitList, aiTrainer, playerTrainer );
         enemyUnit.SetAITrainer( _1v1_AITrainerTop );
         yield return null;
 
-        //--Animate positions in
-        // StartCoroutine( AnimateCircle_In( _singlesCircle2, 0.75f ) );
+        //--Animate Pokemon in
         yield return new WaitForSeconds( 0.5f );
         StartCoroutine( AnimatePokemon_In( _singlesPokemon1 ) );
-        // StartCoroutine( AnimateCircle_In( _singlesCircle1, 0.75f ) );
 
         yield return null;
 

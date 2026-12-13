@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using DG.Tweening;
 using NoxNoctisDev.StateMachine;
-using Unity.VisualScripting;
 using UnityEngine;
 
 [RequireComponent(typeof(SpriteRenderer))]
@@ -76,7 +75,8 @@ public class PokemonAnimator : MonoBehaviour
 
     public SpritePerspective SpritePerspective { get; private set; }
 
-    private void OnEnable(){
+    private void OnEnable()
+    {
 
         _spriteRenderer = GetComponent<SpriteRenderer>();
         _spriteAnimator = new SpriteAnimator( _spriteRenderer, 0.16f ); //--0.08f
@@ -102,7 +102,7 @@ public class PokemonAnimator : MonoBehaviour
         _initialized = true;
     }
 
-    public void Clear()
+    public void Reset()
     {
         ResetAnimations();
         _spriteRenderer.sprite = null;
@@ -132,7 +132,8 @@ public class PokemonAnimator : MonoBehaviour
 
     private void SetAllSpriteSheets( PokemonSO pokeSO )
     {
-        if( pokeSO != null ){
+        if( pokeSO != null )
+        {
             //--Idle Sprites
             var idleState = _idleState as IPokemonAnimator_SpriteSetter;
             idleState.SetSprites( pokeSO );
@@ -155,18 +156,21 @@ public class PokemonAnimator : MonoBehaviour
 
     //--Temporary measure until battle state is made
     //--Battle State will likely end up being set the same way, however
-    public void SetBattleSystem( BattleSystem battleSystem ){
+    public void SetBattleSystem( BattleSystem battleSystem )
+    {
         _battleSystem = battleSystem;
     }
 
-    private void AssignAnimations( List<Sprite> animation ){
+    private void AssignAnimations( List<Sprite> animation )
+    {
         if( animation?.Count > 0 ) //--for some reason entering a battle keeps breaking this, returning null despite...not being null?
             _spriteAnimator.AnimationFrames = animation;
         else
             _spriteAnimator.AnimationFrames = _defaultAnimSheet;
     }
 
-    private void SetSpritePerspective(){
+    private void SetSpritePerspective()
+    {
         //--Sets facing direction (up or down) based on the Pokemon's parent transform forward
         var projection = Vector3.ProjectOnPlane( _camera.transform.forward, _pokemonTransform.up );
         var angle = Vector3.SignedAngle( projection, _pokemonTransform.forward, _pokemonTransform.up );
@@ -456,7 +460,8 @@ public class PokemonAnimator : MonoBehaviour
         yield return sequence.WaitForCompletion();
     }
 
-    public IEnumerator PlayEnterBattleAnimation( Transform originalPos, Transform trainer ){
+    public IEnumerator PlayEnterBattleAnimation( Transform originalPos, Transform trainer )
+    {
         transform.position = trainer.position;
         _spriteRenderer.DOFade( 0, 0f );
         transform.DOScale( Vector3.zero, 0f );
@@ -469,7 +474,8 @@ public class PokemonAnimator : MonoBehaviour
         yield return sequence.WaitForCompletion();
     }
 
-    public IEnumerator PlayExitBattleAnimation( Transform trainer ){
+    public IEnumerator PlayExitBattleAnimation( Transform trainer )
+    {
         var sequence = DOTween.Sequence();
         sequence.Append( _spriteRenderer.DOFade( 0, 0.5f ) );
         sequence.Join( transform.DOMove( trainer.position, 0.5f ) );
@@ -506,7 +512,8 @@ public class PokemonAnimator : MonoBehaviour
         yield return new WaitForSeconds( 0.25f );
     }
 
-    public IEnumerator PlayFaintAnimation(){
+    public IEnumerator PlayFaintAnimation()
+    {
         var sequence = DOTween.Sequence();
         sequence.Append( _spriteRenderer.DOFade( 0, 0.5f ) );
         sequence.Join( transform.DOScale( Vector3.zero, 0.5f ) );
@@ -514,7 +521,8 @@ public class PokemonAnimator : MonoBehaviour
         yield return sequence.WaitForCompletion();
     }
 
-    public void ResetAnimations(){
+    public void ResetAnimations()
+    {
         transform.localPosition = Vector3.zero;
         _spriteRenderer.color = Color.white;
         _spriteRenderer.DOFade( 1, 0f );
@@ -523,7 +531,8 @@ public class PokemonAnimator : MonoBehaviour
 
 #if UNITY_EDITOR
 
-public void OnDrawGizmos(){
+public void OnDrawGizmos()
+{
         Debug.DrawRay( new Vector3( _pokemonTransform.position.x, _pokemonTransform.position.y + 0.75f, _pokemonTransform.position.z ), transform.forward * 2f, Color.red );
     }
 

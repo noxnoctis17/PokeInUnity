@@ -17,7 +17,7 @@ public class StadiumTrainer : MonoBehaviour
 
     public void SetPosition( Vector3 position )
     {
-        transform.localPosition = position;
+        transform.position = position;
     }
 
     public void LookAtArenaCenter( Transform arenaCenter )

@@ -9,13 +9,13 @@ public class EffortValueEditor : MonoBehaviour, IPokemonEditor_Button
 {
     [SerializeField] private Stat _stat;
     [SerializeField] private GameObject _textObj;
-    PartyScreen_PokemonEditor _editor;
+    UI_PokemonScreen_PokemonEditor _editor;
     private Pokemon _pokemon;
     private PlayerInput _input;
     private bool _isEditing;
     public Button ThisButton { get; set; }
 
-    public void Setup( PartyScreen_PokemonEditor editor, Pokemon pokemon )
+    public void Setup( UI_PokemonScreen_PokemonEditor editor, Pokemon pokemon )
     {
         _editor = editor;
         _pokemon = pokemon;
@@ -68,8 +68,8 @@ public class EffortValueEditor : MonoBehaviour, IPokemonEditor_Button
         }
         else
         {
-            if( _editor.StateMachine.CurrentState == _editor )
-                _editor.StateMachine.PopState();
+            if( _editor.MenuManager.CurrentState == _editor )
+                _editor.MenuManager.Pop();
         }
     }
 

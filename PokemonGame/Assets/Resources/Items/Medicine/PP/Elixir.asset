@@ -16,12 +16,10 @@ MonoBehaviour:
   _itemName: Elixir
   _itemDescription: A medicine that can be used to restore 10 PP to all four moves
     that a Pokemon knows.
-  _icon: {fileID: -544612817, guid: 21300b8f653f84040b7bd287d401a64f, type: 3}
-  _hpHealAmnt: 0
-  _restoreMaxHP: 0
+  _icon: {fileID: 21300000, guid: 0bc086d2b09775b41a2efe4c45dd899b, type: 3}
+  _hasBattleEffect: 0
+  _battleEffectID: 0
+  _flingPower: 0
+  _canNotSteal: 0
   _ppHealAmnt: 10
   _restoreMaxPP: 0
-  _status: 0
-  _restoreAllStatus: 0
-  _revive: 0
-  _maxRevive: 0

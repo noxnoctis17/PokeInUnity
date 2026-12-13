@@ -4,11 +4,13 @@ using UnityEngine;
 
 public class PlayerSaving : MonoBehaviour, ISavable
 {
-    public object CaptureState(){
+    public object CaptureState()
+    {
         var playerPosition = PlayerReferences.Instance.PlayerTransform.position;
         var playerTrainer = PlayerReferences.Instance.PlayerTrainer;
 
-        var saveData = new PlayerSaveData(){
+        var saveData = new PlayerSaveData()
+        {
             SavedPosition = new float[] { playerPosition.x, playerPosition.y, playerPosition.z },
             PlayerParty = playerTrainer.ActiveParty.Select( p => p.CreateSaveData() ).ToList(),
         };
@@ -16,7 +18,8 @@ public class PlayerSaving : MonoBehaviour, ISavable
         return saveData;
     }
 
-    public void RestoreState( object state ){
+    public void RestoreState( object state )
+    {
         //--Nice, cute local variables
         var saveData = (PlayerSaveData)state;
         var savedPosition = saveData.SavedPosition;

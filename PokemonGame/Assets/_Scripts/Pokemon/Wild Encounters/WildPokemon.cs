@@ -89,10 +89,10 @@ public class WildPokemon : MonoBehaviour
         BattleSystem.OnBattleStarted            += DisableCanStartBattle;
         BattleSystem.OnBattleEnded              += EnableCanStartBattle;
         _wildPokemonSpawner.OnDespawnCall       += Despawn;
-        GameStateController.OnGamePaused        += PauseDespawnTimer;
-        GameStateController.OnGameUNPaused      += ResumeDespawnTimer;
-        GameStateController.OnGamePaused        += DisableCanStartBattle;
-        GameStateController.OnGameUNPaused      += EnableCanStartBattle;
+        GameEvents.OnGamePaused                 += PauseDespawnTimer;
+        GameEvents.OnGameResumed                += ResumeDespawnTimer;
+        GameEvents.OnGamePaused                 += DisableCanStartBattle;
+        GameEvents.OnGameResumed                += EnableCanStartBattle;
 
         //--Manage Colliders
         BoxCollider = GetComponent<BoxCollider>();
@@ -106,7 +106,7 @@ public class WildPokemon : MonoBehaviour
 
         //--Check to see if a battle is happening and this mon spawned during one somehow, missing the
         //--Event call and not turning its collider off, causing it to start a new battle with the player
-        if( GameStateController.Instance.CurrentStateEnum == GameStateType.BattleState ){
+        if( GameStateController.Instance.CurrentStateEnum == GameStateType.Battle ){
             DisableCanStartBattle();
         }
 
@@ -131,7 +131,7 @@ public class WildPokemon : MonoBehaviour
         WildPokemonStateMachine = null;
 
         //--Clear Visual Components
-        _pokeAnimator.Clear();
+        _pokeAnimator.Reset();
         _pokeAnimator.enabled = false;
         GetComponentInChildren<PokemonShadow>().enabled = false;
         _pokeAnimator = null;
@@ -149,10 +149,10 @@ public class WildPokemon : MonoBehaviour
         BattleSystem.OnBattleStarted            -= DisableCanStartBattle;
         BattleSystem.OnBattleEnded              -= EnableCanStartBattle;
         _wildPokemonSpawner.OnDespawnCall       -= Despawn;
-        GameStateController.OnGamePaused        -= PauseDespawnTimer;
-        GameStateController.OnGameUNPaused      -= ResumeDespawnTimer;
-        GameStateController.OnGamePaused        -= DisableCanStartBattle;
-        GameStateController.OnGameUNPaused      -= EnableCanStartBattle;
+        GameEvents.OnGamePaused                 -= PauseDespawnTimer;
+        GameEvents.OnGameResumed                -= ResumeDespawnTimer;
+        GameEvents.OnGamePaused                 -= DisableCanStartBattle;
+        GameEvents.OnGameResumed                -= EnableCanStartBattle;
 
         //--Despawned event raise
         WildPokemonEvents.OnPokeDespawned?.Invoke(); //--All this does is lower the spawnedAmnt in the spawner

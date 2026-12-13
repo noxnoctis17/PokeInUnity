@@ -15,10 +15,10 @@ public class PlayerController : MonoBehaviour
     private Vector3[] _interactionRayOriginPoints;
     private bool _isBumping;
     public EventSystem EventSystem => FindFirstObjectByType<EventSystem>( FindObjectsInactive.Include );
-    public static event Action OnPause;
 
     private void OnEnable()
     {
+        Debug.Log( $"Player Input is null: {GlobalReferences.Instance.PlayerInput == null}" );
         _playerInput ??= GlobalReferences.Instance.PlayerInput;
 
         _playerInput.CharacterControls.Interact.performed   += OnInteract;
@@ -40,13 +40,8 @@ public class PlayerController : MonoBehaviour
         _playerInput.CharacterControls.Load.performed       -= OnLoadPressed;
     }
 
-    public void SetPlayerInput( PlayerInput playerInput )
+    public void SetPlayerMovement( PlayerMovement playerMovement )
     {
-        _playerInput ??= playerInput;
-        //--this is temporary, i need to reorganize my player controls scripts. Perhaps i'll have a "setup" script that runs and assigns things --this is called a single point entry and you were right --09/29/26
-    }
-
-    public void SetPlayerMovement( PlayerMovement playerMovement ){
         _playerMovement = playerMovement;
     }
 
@@ -61,7 +56,7 @@ public class PlayerController : MonoBehaviour
     }
     
     private void OnInteract( InputAction.CallbackContext context )
-    {
+    {        
         _interactionRayOriginPoints = new Vector3[]
         {
             new ( _playerCenter.position.x, _playerCenter.position.y + 0.75f, _playerCenter.position.z ),
@@ -83,6 +78,17 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    private void OnPausePressed( InputAction.CallbackContext context )
+    {
+        var gameStateController = GlobalReferences.Instance.GameStateController;
+        var currentGameState = GlobalReferences.Instance.GameStateController.CurrentStateEnum;
+
+        if( currentGameState == GameStateType.FreeRoam )
+            gameStateController.PushGameState( GameStateType.PauseScreen );
+        else
+            Debug.LogError( $"Game not in appropriate state to bring up pause menu!" );
+    }
+
     private void OnControllerColliderHit( ControllerColliderHit hit )
     {
         if( hit.collider is TerrainCollider )
@@ -98,7 +104,8 @@ public class PlayerController : MonoBehaviour
         StartCoroutine( PlayBump() );
     }
 
-    private IEnumerator PlayBump(){
+    private IEnumerator PlayBump()
+    {
         float playbackSpeed = _playerMovement.PlayerSpeed * Time.deltaTime;
         playbackSpeed *= 4;
         AudioController.Instance.PlaySFX( SoundEffect.Bump );
@@ -106,55 +113,13 @@ public class PlayerController : MonoBehaviour
         _isBumping = false;
     }
 
-    private void OnPausePressed( InputAction.CallbackContext context ){
-        OnPause?.Invoke();
-    }
-
-    private void OnLoadPressed( InputAction.CallbackContext context ){
-        if( GameStateController.Instance.CurrentStateEnum == GameStateType.FreeRoamState ){
+    private void OnLoadPressed( InputAction.CallbackContext context )
+    {
+        if( GameStateController.Instance.CurrentStateEnum == GameStateType.FreeRoam )
+        {
             Debug.Log( "Load Fired" );
             SavingSystem.Instance.Load( "SaveSlot_1" );
         }
-    }
-
-    public void EnableCharacterControls(){
-        _playerInput.CharacterControls.Enable();
-        _playerMovement.AllowMovement = true;
-    }
-
-    public void DisableCharacterControls(){
-        _playerMovement.AllowMovement = false;
-        _playerInput.CharacterControls.Disable();
-    }
-
-    public void EnableBattleControls()
-    {
-        // EventSystem.enabled = true;
-        Debug.LogWarning( $"If controls get funky uncomment event system!" );
-        EnableUI();
-        _playerInput.UIBattle.Enable();
-    }
-
-    public void DisableBattleControls()
-    {
-        // EventSystem.enabled = false;
-        Debug.LogWarning( $"If controls get funky uncomment event system!" );
-        DisableUI();
-        _playerInput.UIBattle.Disable();
-    }
-
-    public void EnableUI()
-    {
-        // EventSystem.enabled = true;
-        Debug.LogWarning( $"If controls get funky uncomment event system!" );
-        _playerInput.UI.Enable();
-    }
-
-    public void DisableUI()
-    {
-        // EventSystem.enabled = false;
-        Debug.LogWarning( $"If controls get funky uncomment event system!" );
-        _playerInput.UI.Disable();
     }
     
 

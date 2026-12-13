@@ -12,14 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b2b2f6918ceae204f8a77e8a07104818, type: 3}
   m_Name: Hyper Potion
   m_EditorClassIdentifier: 
+  _itemCategory: 0
   _itemName: Hyper Potion
   _itemDescription: A spray-type medicine for treating wounds. It can be used to
     restore 120 HP to a Pokemon.
-  _icon: {fileID: -2045287612, guid: 21300b8f653f84040b7bd287d401a64f, type: 3}
+  _icon: {fileID: 21300000, guid: f158f6ffb00da4545a8ee360a6a56d55, type: 3}
+  _hasBattleEffect: 0
+  _battleEffectID: 0
+  _flingPower: 0
+  _canNotSteal: 0
   _hpHealAmnt: 120
   _restoreMaxHP: 0
-  _ppHealAmnt: 0
-  _restoreMaxPP: 0
-  _status: 0
-  _recoverAll: 0
-  _maxRevive: 0

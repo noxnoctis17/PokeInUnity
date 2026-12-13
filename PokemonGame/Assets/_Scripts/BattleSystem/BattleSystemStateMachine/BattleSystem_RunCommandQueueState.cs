@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using NoxNoctisDev.StateMachine;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class BattleSystem_RunCommandQueueState : State<BattleSystem>
@@ -53,7 +52,8 @@ public class BattleSystem_RunCommandQueueState : State<BattleSystem>
 
         _battleSystem.CommandQueue.Clear();
 
-        for( int i = 0; i < _battleSystem.CommandList.Count; i++ ){
+        for( int i = 0; i < _battleSystem.CommandList.Count; i++ )
+        {
             _battleSystem.AddCommand( _battleSystem.CommandList[i] );
         }
 
@@ -93,35 +93,6 @@ public class BattleSystem_RunCommandQueueState : State<BattleSystem>
                     }
                 }
             }
-
-            // if( moveCommand.SingleTarget.Pokemon == null || ( moveCommand.SingleTarget.Pokemon != null && moveCommand.SingleTarget.Pokemon.IsFainted ) )
-            // {
-            //     //--change target if current target is fainted. if the new target has also fainted, we remove the command from the queue.
-            //     if( moveCommand.SingleTarget == _battleSystem.EnemyUnits[0] )
-            //     {
-            //         moveCommand.ChangeTarget( _battleSystem.EnemyUnits[1] );
-            //         if( moveCommand.SingleTarget.Pokemon.IsFainted || moveCommand.SingleTarget.Pokemon == null || moveCommand.SingleTarget.Pokemon.CurrentHP == 0 )
-            //             _battleSystem.CommandQueue.Dequeue();
-            //     }
-            //     else if( moveCommand.SingleTarget == _battleSystem.EnemyUnits[1] )
-            //     {
-            //         moveCommand.ChangeTarget( _battleSystem.EnemyUnits[0] );
-            //         if( moveCommand.SingleTarget.Pokemon.IsFainted || moveCommand.SingleTarget.Pokemon == null || moveCommand.SingleTarget.Pokemon.CurrentHP == 0 )
-            //             _battleSystem.CommandQueue.Dequeue();
-            //     }
-            //     else if( moveCommand.SingleTarget == _battleSystem.PlayerUnits[0] )
-            //     {
-            //         moveCommand.ChangeTarget( _battleSystem.PlayerUnits[1] );
-            //         if( moveCommand.SingleTarget.Pokemon.IsFainted || moveCommand.SingleTarget.Pokemon == null || moveCommand.SingleTarget.Pokemon.CurrentHP == 0 )
-            //             _battleSystem.CommandQueue.Dequeue();
-            //     }
-            //     else if( moveCommand.SingleTarget == _battleSystem.PlayerUnits[1] )
-            //     {
-            //         moveCommand.ChangeTarget( _battleSystem.PlayerUnits[0] );
-            //         if( moveCommand.SingleTarget.Pokemon.IsFainted || moveCommand.SingleTarget.Pokemon == null || moveCommand.SingleTarget.Pokemon.CurrentHP == 0 )
-            //             _battleSystem.CommandQueue.Dequeue();
-            //     }
-            // }
         }
     }
 
@@ -146,15 +117,6 @@ public class BattleSystem_RunCommandQueueState : State<BattleSystem>
         yield return null;
         yield return _battleSystem.WaitForEventQueue();
 
-        if( user != null && user.Pokemon.IsFainted )
-        {
-            _battleSystem.SetHandleFaintCompleted( false );
-            yield return _battleSystem.HandleFaintedPokemon( user );
-            yield return null;
-            yield return _battleSystem.WaitForEventQueue();
-            yield return new WaitUntil( () => _battleSystem.HandleFaintCompleted );
-        }
-
         yield return _battleSystem.WaitForUIQueue();
         yield return null;
 
@@ -166,15 +128,6 @@ public class BattleSystem_RunCommandQueueState : State<BattleSystem>
         _battleSystem.AddToEventQueue( () => _battleSystem.CheckForFaint( user ) );
         yield return null;
         yield return _battleSystem.WaitForEventQueue();
-
-        if( user != null && user.Pokemon.IsFainted )
-        {
-            _battleSystem.SetHandleFaintCompleted( false );
-            yield return _battleSystem.HandleFaintedPokemon( user );
-            yield return null;
-            yield return _battleSystem.WaitForEventQueue();
-            yield return new WaitUntil( () => _battleSystem.HandleFaintCompleted );
-        }
 
         yield return _battleSystem.WaitForUIQueue();
         yield return null;
@@ -207,9 +160,13 @@ public class BattleSystem_RunCommandQueueState : State<BattleSystem>
         //--Sort all units by speed
         afterRoundList = afterRoundList.OrderByDescending( unit => unit.Pokemon.Speed ).ToList();
 
+        bool battleEnded = false;
         //--Go through each phase in the phase list, executing that phase on all pokemon in speed order
         foreach( RoundEndPhase endPhase in _battleSystem.RoundEndPhaseState.RoundEndPhases )
         {
+            if( battleEnded )
+                break;
+
             var phase = _battleSystem.RoundEndPhaseState.RoundEndPhaseDictionary[endPhase.Type];
             phase.OnPhaseTick( _battleSystem );
 
@@ -233,7 +190,11 @@ public class BattleSystem_RunCommandQueueState : State<BattleSystem>
                         var nextPokemon = _battleSystem.BottomTrainer1.GetHealthyPokemon( dontInclude: activePokemon );
 
                         if( _battleSystem.CheckForBattleOver( activePokemon, nextPokemon ) )
+                        {
+                            _battleSystem.SetTopVictory( true );
+                            battleEnded = true;
                             break;
+                        }
                     }
 
                     if( _battleSystem.BattleType != BattleType.WildBattle_1v1 )
@@ -244,43 +205,46 @@ public class BattleSystem_RunCommandQueueState : State<BattleSystem>
                             var nextEnemyPokemon = _battleSystem.TopTrainer1.GetHealthyPokemon( dontInclude: activeEnemyPokemon );
 
                             if( _battleSystem.CheckForBattleOver( activeEnemyPokemon, nextEnemyPokemon ) )
+                            {
+                                _battleSystem.SetBottomVictory( true );
+                                battleEnded = true;
                                 break;
+                            }
                         }
-                    }
-                    else
-                    {
-                        //--In a wild battle, if the enemy unit faints the battle must just end and nothing else should calc or tick
-                        _battleSystem.SetHandleFaintCompleted( false );
-                        yield return _battleSystem.HandleFaintedPokemon( unit );
-                        yield return new WaitUntil( () => _battleSystem.HandleFaintCompleted );
-                        yield break;
                     }
                 }
             }
         }
 
-        //--Handle Unit Flags
-        //--Handle fainted Pokemon after all other phases are complete
-        foreach( var unit in afterRoundList )
+        if( battleEnded )
         {
-            unit.ClearDidDamage();
-            unit.ClearTookDamage();
-            unit.SetFlagActive( UnitFlags.Phazed, false );
-            unit.SetFlagActive( UnitFlags.CompletedTurn, false );
-            unit.SetFlagActive( UnitFlags.IncreasedStatStage, false );
-            unit.SetFlagActive( UnitFlags.FaintedPreviousTurn, false );
-            unit.Pokemon.CureTransientStatus();
-            _battleSystem.SetBattleFlag( BattleFlag.Redirect, false );
-            _battleSystem.SetLastUsedMove( null );
-
-            if( unit.Pokemon.CurrentHP <= 0 )
+            yield return _battleSystem.PostBattleScreen();
+        }
+        else
+        {
+            //--Handle Unit Flags
+            //--Handle fainted Pokemon after all other phases are complete
+            foreach( var unit in afterRoundList )
             {
-                _battleSystem.SetHandleFaintCompleted( false );
-                yield return _battleSystem.HandleFaintedPokemon( unit );
-                yield return new WaitUntil( () => _battleSystem.HandleFaintCompleted );
+                unit.ClearDidDamage();
+                unit.ClearTookDamage();
+                unit.SetFlagActive( UnitFlags.Phazed, false );
+                unit.SetFlagActive( UnitFlags.CompletedTurn, false );
+                unit.SetFlagActive( UnitFlags.IncreasedStatStage, false );
+                unit.SetFlagActive( UnitFlags.FaintedPreviousTurn, false );
+                unit.Pokemon.CureTransientStatus();
+                _battleSystem.SetBattleFlag( BattleFlag.Redirect, false );
+                _battleSystem.SetLastUsedMove( null );
+
+                unit.IncreaseTurnsTakenInBattle();
             }
 
-            unit.IncreaseTurnsTakenInBattle();
+            foreach( var unit in _battleSystem.FaintedUnits )
+            {
+                yield return _battleSystem.ReplaceFaintedPokemon( unit );
+            }
+
+            _battleSystem.ClearFaintedPokemonList();
         }
 
         yield return null;

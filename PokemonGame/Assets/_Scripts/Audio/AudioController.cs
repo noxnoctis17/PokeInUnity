@@ -43,7 +43,7 @@ public class AudioController : MonoBehaviour
 
     private void OnEnable()
     {
-        if( Instance != null )
+        if( Instance != null && Instance != this )
             Destroy( Instance );
 
         Instance = this;
@@ -276,5 +276,5 @@ public enum MusicTheme
     Gen3_TrainerTheme,
     Gen3_GymLeaderTheme,
     CynthiaTheme,
-
+    None,
  }

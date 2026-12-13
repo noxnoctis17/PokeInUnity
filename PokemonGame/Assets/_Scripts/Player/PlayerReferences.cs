@@ -19,6 +19,7 @@ public class PlayerReferences : MonoBehaviour
    public Transform PlayerCenter { get; private set; }
    public PlayerInput PlayerInput { get; private set; }
    public FollowerPokemon FollowerPokemon => _followerPokemon;
+   public GlobalReferences GlobalReferences { get; private set; }
 
 //========================[CAMERA]==============================
    public static Transform MainCameraTransform { get; private set; }
@@ -47,7 +48,6 @@ public class PlayerReferences : MonoBehaviour
 
       //--Current Camera
       MainCameraTransform = GlobalReferences.Instance.MainCameraTransform;
-      
    }
 
 #if UNITY_EDITOR

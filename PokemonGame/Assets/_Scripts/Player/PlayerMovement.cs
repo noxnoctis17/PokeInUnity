@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(PlayerController))]
 public class PlayerMovement : MonoBehaviour
 {
     [SerializeField] private Transform _cameraTransform;
@@ -26,9 +27,11 @@ public class PlayerMovement : MonoBehaviour
     private void OnEnable()
     {
         _playerTransform = transform;
-        _cameraTransform = PlayerReferences.MainCameraTransform;
-        PlayerInput ??= new PlayerInput();
-        // GetComponent<PlayerController>().SetPlayerInput( PlayerInput );
+        _cameraTransform = GlobalReferences.Instance.MainCameraTransform;
+        PlayerInput ??= GlobalReferences.Instance.ControlSchemeManager.PlayerInput;
+
+        GameEvents.OnCharacterControlsChanged += SetAllowMovement;
+
         GetComponent<PlayerController>().SetPlayerMovement( this );
 
         PlayerInput.CharacterControls.Enable();
@@ -44,6 +47,8 @@ public class PlayerMovement : MonoBehaviour
 
     private void OnDisable()
     {
+        GameEvents.OnCharacterControlsChanged -= SetAllowMovement;
+
         PlayerInput.CharacterControls.Disable();
         PlayerInput.CharacterControls.Walk.started      -= OnMovementInput;
         PlayerInput.CharacterControls.Walk.canceled     -= OnMovementInput;
@@ -55,21 +60,31 @@ public class PlayerMovement : MonoBehaviour
         _animator.OnSpritePerspectiveChanged            -= OnPerspectiveChanged;
     }
 
-    private void Update()
-    {
-        TrackMovement();
+    // private void Update()
+    // {        
+    //     if( !AllowMovement )
+    //         return;
 
-        if( AllowMovement )
-        {
-            if( _isRunPressed )
-                _characterController.Move( _currentRunMovement.MovementAxisCorrection( PlayerReferences.MainCameraTransform ) * ( Time.deltaTime * _speed ) );
-            else
-                _characterController.Move( _currentMovement.MovementAxisCorrection( PlayerReferences.MainCameraTransform ) * ( Time.deltaTime * _speed ) );
-        }
-    }
+    //     TrackMovement();
+        
+    //     if( _isRunPressed )
+    //         _characterController.Move( _currentRunMovement.MovementAxisCorrection( PlayerReferences.MainCameraTransform ) * ( Time.deltaTime * _speed ) );
+    //     else
+    //         _characterController.Move( _currentMovement.MovementAxisCorrection( PlayerReferences.MainCameraTransform ) * ( Time.deltaTime * _speed ) );
+    // }
 
     private void FixedUpdate()
     {
+        if( !AllowMovement ) //--if movement looks or feels wonky reimplement Update()
+            return;
+
+        TrackMovement();
+        
+        if( _isRunPressed )
+            _characterController.Move( _currentRunMovement.MovementAxisCorrection( PlayerReferences.MainCameraTransform ) * ( Time.deltaTime * _speed ) );
+        else
+            _characterController.Move( _currentMovement.MovementAxisCorrection( PlayerReferences.MainCameraTransform ) * ( Time.deltaTime * _speed ) );
+            
         HandleRotation();
         HandleGravity();
     }
@@ -78,6 +93,11 @@ public class PlayerMovement : MonoBehaviour
     {
         _animator.MoveX = _currentMovementInput.x;
         _animator.MoveY = _currentMovementInput.y;
+    }
+
+    private void SetAllowMovement( bool value )
+    {
+        AllowMovement = value;
     }
 
     private void HandleRotation()
@@ -127,31 +147,36 @@ public class PlayerMovement : MonoBehaviour
         _isMovementPressed = _currentMovementInput.x != 0 || _currentMovementInput.y != 0;
     }
 
-    private void OnRunInput( InputAction.CallbackContext context ){
+    private void OnRunInput( InputAction.CallbackContext context )
+    {
         _isRunPressed = context.ReadValueAsButton();
     }
 
-    private void OnPerspectiveChanged( SpritePerspective perspective ){
+    private void OnPerspectiveChanged( SpritePerspective perspective )
+    {
         FacingDirection = perspective;
     }
 
     //--For some reason this particular jump/forced player movement works despite not turning the character controller off.
     //--It's possible it's being turned off somewhere, or that something else getting turned off has the same effect.
     //--However, as of 11/07/25, I have no idea what the fuck it could be lol
-    public IEnumerator MovePlayerIntoBattlePosition( Transform battlePosition ){
+    public IEnumerator MovePlayerIntoBattlePosition( Transform battlePosition )
+    {
         PlayerInput.CharacterControls.Disable();
         yield return new WaitUntil( () => !PlayerInput.CharacterControls.enabled );
         yield return _animator.JumpToBattlePosition( transform, battlePosition );
     }
 
-    public IEnumerator MovePlayerToSceneSpawnPoint( Transform spawnPoint ){
+    public IEnumerator MovePlayerToSceneSpawnPoint( Transform spawnPoint )
+    {
         PlayerInput.CharacterControls.Disable();
         yield return new WaitUntil( () => !PlayerInput.CharacterControls.enabled );
         yield return MovePlayerPosition( spawnPoint.position );
         PlayerInput.CharacterControls.Enable();
     }
 
-    public IEnumerator MakePlayerLedgeHop( Vector3 destination ){
+    public IEnumerator MakePlayerLedgeHop( Vector3 destination )
+    {
         AllowMovement = false;
         PlayerInput.CharacterControls.Disable();
         _characterController.enabled = false; //--Disable the character controller because of below --vvv
@@ -166,7 +191,8 @@ public class PlayerMovement : MonoBehaviour
     //--The position it forces is the last position the player was at before we manually update it here
     //--Waiting for FixedUpdate nor end of frame helped the situation. I'm sure there's a better way, but for now, this is fine.
     //--That is, of course, until it isn't. --04/27/24
-    public IEnumerator MovePlayerPosition( Vector3 position ){
+    public IEnumerator MovePlayerPosition( Vector3 position )
+    {
         yield return new WaitForFixedUpdate();
         AllowMovement = false; //--This will prevent movement calls from being made in FixedUpdate after the controller has been disabled
         _characterController.enabled = false; //--Disable and Enable Character Controller component because of above --04/27/24

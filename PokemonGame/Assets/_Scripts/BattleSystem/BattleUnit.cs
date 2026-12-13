@@ -21,7 +21,7 @@ public class BattleUnit : MonoBehaviour
     public Pokemon ImprisonedBy { get; private set; }
     public ItemSO RemovedHeldItem { get; private set; }
     public bool IsAI => _isAI;
-    public PokemonAnimator PokeAnimator { get; private set; }
+    public PokemonAnimator Animator { get; private set; }
     public Transform PokeTransform { get; private set; } //--quick ref for battle tweens. tweens need to target the gameobject named "Pokemon" that holds the animator and shadow animator objects for a mon in battle.
     public Dictionary<UnitFlags, BattleUnitFlag> Flags { get; private set; }
     private const float SCREENS_MODIFIER = 0.66796875f;
@@ -31,7 +31,7 @@ public class BattleUnit : MonoBehaviour
 
     private void OnEnable()
     {
-        PokeAnimator = GetComponentInChildren<PokemonAnimator>();
+        Animator = GetComponentInChildren<PokemonAnimator>();
     }
 
     public void SetAI( bool value )
@@ -51,8 +51,8 @@ public class BattleUnit : MonoBehaviour
 
         UpdateUnit( pokemon );
         
-        PokeAnimator.SetBattleSystem( battleSystem );
-        PokeTransform = PokeAnimator.PokemonTransform;
+        Animator.SetBattleSystem( battleSystem );
+        PokeTransform = Animator.PokemonTransform;
 
         Flags[UnitFlags.SuccessiveProtectUses].Count = 0;
     }
@@ -64,7 +64,7 @@ public class BattleUnit : MonoBehaviour
         PokeSO = pokemon.PokeSO;
 
         if( !Pokemon.Equals( _battleSystem.WildPokemon ) )
-            PokeAnimator.Initialize( PokeSO );
+            Animator.Initialize( PokeSO );
 
         BattleHUD.SetData( Pokemon, this );
 
@@ -503,8 +503,8 @@ public class BattleUnit : MonoBehaviour
         int rawDamage = Mathf.FloorToInt( Mathf.Max( damageCalc, 1f ) );
         int damage = Mathf.Clamp( rawDamage, 1, Pokemon.CurrentHP );
 
-        Debug.Log( $"[Take Damage] Attacker {attacker.Pokemon.NickName}'s Attack Stat {attackStat} vs Target {Pokemon.NickName}'s Defense Stat {defenseStat}. Raw Damage: {rawDamage} Target HP Before: {Pokemon.CurrentHP}, After: {Pokemon.CurrentHP - rawDamage}." );
-        Debug.Log( $"[Take Damage] Attacker {attacker.Pokemon.NickName}'s Attack Stat {attackStat} vs Target {Pokemon.NickName} Move: {move.MoveSO.Name}, Power: {power}, Modifiers: Targets {targets} Random {random} STAB {STAB} Effectiveness {effectiveness} Critical {critical} Weather {weatherModifier} Terrain {terrainModifier} Reflect {reflectModifier} Light Screen {lightScreenModifier} Aurora Veil {auroraVeilModifier} Item On Damage modify: {itemOnDamageModify} Helping Hand: {helpingHand} BRN or FBT: {brnORfbt}." );
+        // Debug.Log( $"[Take Damage] Attacker {attacker.Pokemon.NickName}'s Attack Stat {attackStat} vs Target {Pokemon.NickName}'s Defense Stat {defenseStat}. Raw Damage: {rawDamage} Target HP Before: {Pokemon.CurrentHP}, After: {Pokemon.CurrentHP - rawDamage}." );
+        // Debug.Log( $"[Take Damage] Attacker {attacker.Pokemon.NickName}'s Attack Stat {attackStat} vs Target {Pokemon.NickName} Move: {move.MoveSO.Name}, Power: {power}, Modifiers: Targets {targets} Random {random} STAB {STAB} Effectiveness {effectiveness} Critical {critical} Weather {weatherModifier} Terrain {terrainModifier} Reflect {reflectModifier} Light Screen {lightScreenModifier} Aurora Veil {auroraVeilModifier} Item On Damage modify: {itemOnDamageModify} Helping Hand: {helpingHand} BRN or FBT: {brnORfbt}." );
 
         if( effectiveness == 0 )
             damage = 0;
